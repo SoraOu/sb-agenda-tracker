@@ -3,7 +3,8 @@
 document.body.insertAdjacentHTML("beforeend",`<div class="dr" id="dr">
 <div class="dh"><b id="mt" style="font-size:17px;font-weight:600">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
 <h3 class="fs">Document</h3><div><label for="ft">Title / subject</label><textarea id="ft" rows="2"></textarea><small class="er" id="fte" hidden>Enter a title before saving.</small></div>
-<div><label>Type of document</label><select id="fy" onchange="oth()"></select><input id="fo" placeholder="Specify other document type" hidden style="margin-top:6px"></div>
+<div><label>Document classification</label><div class="rd" id="cls"></div></div>
+<div><label>Type of document</label><select id="fy" onchange="oth()"></select><input id="fo" placeholder="Specify other document type" hidden style="margin-top:6px"><p class="hl" id="thn"></p></div>
 <div><label id="lfa">From</label><input id="fa"></div>
 <div><label>Status</label><select id="fst"></select></div>
 <div><label for="ffl">File link</label><input id="ffl" type="url" placeholder="https://… (Drive, OneDrive, etc.)"></div>
@@ -13,6 +14,7 @@ document.body.insertAdjacentHTML("beforeend",`<div class="dr" id="dr">
 <h3 class="fs">Committee report</h3><div id="rl" style="display:grid;gap:8px"></div><button type="button" class="ghost" onclick="addRep()" style="margin-top:6px">+ Add Comm. Report</button>
 <div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:12px;color:var(--mut);margin-top:4px"></div></div>
 <h3 class="fs">Notes</h3><div><label>Remarks / next steps</label><textarea id="fk" rows="3"></textarea></div>
+<div style="background:var(--pri2);border-radius:8px;padding:10px;font-size:13px">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div>
 <div class="sb"><button class="pri" onclick="save()">Save</button><button class="ghost" onclick="closeForm()">Cancel</button></div>
 </div>
 <div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
@@ -81,7 +83,7 @@ rest.forEach(x=>why.push(LN[x.l]+" \u2013 "+x.n+": "+x.t+"."));
 return{a:LN[m],why,tags:hit.map(x=>x.n)}}
 const al=r=>alx(r).a;
 const alCls=a=>a==AL.od?"o":a==AL.warn?"t":a==AL.ok?"":"n";
-const cols=[["title","Title"],["type","Type"],["author","From"],["committee","Committee"],["status","Status"],["filed","Received"],["","Meeting Dates"],["mayor","Approved"],["","Committee report"],["dp","Days in pipeline"],["ls","Days since last meeting"],["al","Alert"]];
+const cols=[["title","Title"],["type","Type"],["author","From"],["committee","Committee"],["status","Status"],["filed","Received"],["","Meetings"],["mayor","Approved"],["","Committee Report"],["dp","In pipeline (days)"],["ls","Since meeting (days)"],["al","Alert"]];
 if($("th"))$("th").innerHTML='<th><input type="checkbox" id="sa" onchange="selAll(this.checked)"></th>'+cols.map(c=>`<th onclick="${c[0]?`srt('${c[0]}')`:""}">${c[1]}</th>`).join("");
 const val=(r,k)=>k=="dp"?(dp(r)??-1):k=="ls"?(dls(r)??-1):k=="ds"?(ds(r)??-1):k=="al"?al(r):(r[k]||"");
 let VW="docket";try{VW=localStorage.getItem("sbview")||"docket"}catch(e){}
@@ -93,29 +95,35 @@ function setCm(v){F.cm=v;render()}
 function openCm(m){location.href="legislative.html?cm="+encodeURIComponent(m)}
 const alH=(X,a,cl,tip)=>`<span class="al" tabindex="0" role="button" aria-label="${esc(a+". "+tip)}" onclick="this.classList.toggle('open')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();this.classList.toggle('open')}" onblur="this.classList.remove('open')"><span class="pill ${cl}">${a}</span>${X.tags.length?`<small class="at">${X.tags.join(" + ")}</small>`:""}<span class="tip" role="tooltip">${X.why.length?X.why.map(w=>`<div>${esc(w)}</div>`).join(""):esc(a)}</span></span>`;
 const brh=(l,d,off)=>d===null?"":`<div class="br l${off?0:lvl(d)}" title="${l}: ${d} days"><span>${l}</span><i style="--w:${Math.min(100,Math.round(d/45*100))}%"></i><b>${d}d</b></div>`;
+// Preview layout: KPI strip, status summary, needs-attention list. Shared by Home and the three registers.
+const CLSK=r=>isC(r)?"c":isB(r)?"b":(TYG[7][1].includes(r.type)||/^Other:/.test(r.type||""))?"o":"l";
+function dash(L,all){const od=L.filter(r=>al(r)==AL.od),na=L.filter(r=>al(r)==AL.na),w=r=>Math.max(dp(r)??0,dls(r)??0);
+$("kpis").innerHTML=[["Total documents",L.length],["Active",L.filter(r=>!isFinal(r)).length],["Approved",L.filter(r=>r.status=="Approved").length],["Overdue",od.length],["No action taken",na.length]].map(k=>`<div class="kpi"><b>${k[1]}</b>${k[0]}</div>`).join("");
+const cs=[["Legislative","l"],["Correspondence","c"],["Barangay","b"],["Others","o"]];
+$("sh").innerHTML="<tr><th style='text-align:left'>Status</th>"+(all?cs.map(c=>`<th>${c[0]}</th>`).join(""):"<th>Total</th><th>Overdue</th>")+"</tr>";
+$("ss1").innerHTML=ST.map(s=>`<tr><td style="text-align:left">${esc(s)}</td>${all?cs.map(c=>`<td>${L.filter(r=>r.status==s&&CLSK(r)==c[1]).length}</td>`).join(""):`<td>${L.filter(r=>r.status==s).length}</td><td>${L.filter(r=>r.status==s&&al(r)==AL.od).length}</td>`}</tr>`).join("");
+$("nc").textContent="("+od.length+" overdue)";
+$("na").innerHTML=od.slice().sort((x,y)=>w(y)-w(x)).map(r=>`<div style="padding:8px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="openForm(${r.id})"><b>${esc(r.title)}</b> <span class="fl o">Overdue</span><div class="hl">${r.no?esc(r.no)+" · ":""}${esc(r.status)} · ${dp(r)??0} days in pipeline${dls(r)!==null?" · last meeting "+dls(r)+" days ago":""}</div></div>`).join("")||"<p>Nothing overdue.</p>"}
 // Dashboard sections: register summary, attention, overall status, latest records.
 function dashx(){const G=[["Legislative Documents",data.filter(isInd),"legislative"],["Correspondence & Communication",data.filter(isC),"correspondence"],["Barangay Documents",data.filter(isB),"barangay"]],odc=l=>l.filter(r=>al(r)==AL.od).length;
 const is=k=>ISS&&ISS.filter(x=>x.kind==k),IR=[["Signed Resolutions",is("resolution"),x=>["For Signature","Signed"].includes(x.release_status)],["Municipal Ordinances",is("ordinance"),x=>["For Submission to SP","Under SP Review","Returned by SP"].includes(x.sp_review_status)]];
 $("x1").innerHTML=G.map(([n,l])=>`<tr><td>${esc(n)}</td><td><b>${l.length}</b></td><td>${l.filter(r=>!isFinal(r)).length}</td><td>${l.filter(isFinal).length}</td><td>${odc(l)}</td></tr>`).join("")+IR.map(([n,l,f])=>{const p=l?l.filter(f).length:"\u2013";return `<tr><td>${n}</td><td><b>${l?l.length:"\u2013"}</b></td><td>${p}</td><td>${l?l.length-p:"\u2013"}</td><td>\u2013</td></tr>`}).join("");
-const A=[["Overdue legislative documents","More than 30 days in pipeline or since the last meeting",odc(G[0][1]),"legislative.html?od=1"],["Overdue correspondence","Pending response or action",odc(G[1][1]),"correspondence.html?od=1"],["Overdue barangay documents","Requires follow-up or next action",odc(G[2][1]),"barangay.html?od=1"],["Missing file link","Active records with no file link",data.filter(r=>!isFinal(r)&&!r.fileLink).length,"legislative.html"]];
-$("x2n").textContent=A.reduce((s,a)=>s+a[2],0)+" flagged";
-$("x2").innerHTML=A.map(a=>`<a class="na" href="${a[3]}"><span class="nt">${esc(a[0])}</span><span class="nm">${esc(a[1])}</span><span class="nd">${a[2]}</span></a>`).join("");
+const A=[["Overdue legislative",odc(G[0][1]),"legislative.html?od=1"],["Overdue barangay",odc(G[2][1]),"barangay.html?od=1"],["Overdue correspondence",odc(G[1][1]),"correspondence.html?od=1"],["Missing file link",data.filter(r=>!isFinal(r)&&!r.fileLink).length,"legislative.html"]];
+$("x2n").textContent="("+A.reduce((s,a)=>s+a[1],0)+" flagged)";
+$("x2").innerHTML=A.map(a=>`<a class="kpi" href="${a[2]}" style="border:1px solid var(--bd);border-radius:8px;color:inherit;text-decoration:none"><b>${a[1]}</b>${esc(a[0])}</a>`).join("");
 const SG=[["Received / Intake",["Received"]],["For Follow-Up",["For Follow-Up"]],["Session / Deliberation",["1st Reading (Session)","2nd Reading / Deliberated"]],["Committee / Pending Action",["Pending","For Revision","For Approval"]],["Deferred / Tabled / Suspended",["Deferred","Tabled","Suspended"]]];SG.push(["Completed / Final",ST.filter(s=>!SG.some(g=>g[1].includes(s)))]);
 $("x3").innerHTML=SG.map(([n,s])=>{const c=G.map(g=>g[1].filter(r=>s.includes(r.status)).length);return `<tr><td>${esc(n)}</td>${c.map(v=>`<td class="${v?"":"z"}">${v}</td>`).join("")}<td><b>${c.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("");
-const L=data.map(r=>({r,a:al(r),w:Math.max(dp(r)??0,dls(r)??0)})).filter(o=>o.a==AL.od||o.a==AL.na).sort((x,y)=>y.w-x.w).slice(0,10);
-$("x4").innerHTML=L.map(({r,a,w})=>`<tr><td>${esc(r.no)||"\u2013"}</td><td>${esc(r.title)}</td><td>${regOf(r)[0].toUpperCase()+regOf(r).slice(1)}</td><td>${esc(r.status)}</td><td>${w}</td><td><span class="pill ${alCls(a)}">${a}</span></td></tr>`).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
+const RN={l:"Legislative",c:"Correspondence",b:"Barangay",o:"Others"};
+$("x4").innerHTML=data.filter(r=>[AL.od,AL.na].includes(al(r))).sort((x,y)=>(dp(y)??0)-(dp(x)??0)).map(r=>{const o=al(r)==AL.od;return `<tr onclick="openForm(${r.id})"><td class="ref">${esc(r.no)||"–"}</td><td>${esc(r.title)}</td><td>${RN[CLSK(r)]}</td><td>${esc(r.status)}</td><td>${dp(r)??"–"}</td><td><span class="fl ${o?"o":"n"}">${o?"Overdue":"No Action Taken"}</span></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
 function render(){persist();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
-$("kpis").innerHTML=[["Total Agenda Received",base.length],["Received",c(r=>r.status=="Received")],["1st Reading",c(r=>r.status=="1st Reading (Session)")],["2nd Reading",c(r=>r.status=="2nd Reading / Deliberated")],["Pending",c(r=>r.status=="Pending")],["Approved",c(r=>r.status=="Approved")],["Overdue (pipeline or meeting >30 days)",c(r=>al(r)==AL.od),"w"]].map(k=>`<div class="kpi ${k[2]||""}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
+dash(base,HOME);
 const CS=["Received","1st Reading (Session)","2nd Reading / Deliberated","Pending","Approved"];
 const CMS=[...CM,...[...new Set(data.flatMap(r=>cms(r)))].filter(m=>!CM.includes(m))];
 if(HOME){
 $("cc").innerHTML=CMS.map(m=>{const l=data.filter(r=>cms(r).includes(m));return `<tr class="clk" title="Show agenda under this committee" onclick='openCm(${jq(m)})'><td>${esc(m)}</td>${CS.map(s=>{const n=l.filter(r=>r.status==s).length;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`}).join("");
 const TYX=[...new Set(data.map(r=>r.type).filter(t=>t&&!TY.includes(t)))];
 const tyRow=t=>{const l=data.filter(r=>r.type==t);return `<tr><td>${esc(t)}</td><td><b>${l.length}</b></td>${CS.map(s=>{const n=l.filter(r=>r.status==s).length;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`};
-$("tyb").innerHTML=TYG.map(g=>`<tr class="gh"><td colspan="7">${esc(g[0])}</td></tr>`+g[1].map(tyRow).join("")).join("")+(TYX.length?`<tr class="gh"><td colspan="7">Other / previous types</td></tr>`+TYX.map(tyRow).join(""):"");
-const hot=data.map(r=>({r,w:al(r)==AL.od?Math.max(dp(r)??0,dls(r)??0):-1})).filter(o=>o.w>=0).sort((x,y)=>y.w-x.w);
-$("nc").textContent=hot.length+" overdue";
-$("na").innerHTML=hot.length?hot.slice(0,8).map(({r})=>{const w=alx(r).why[0]||"";return `<a class="na" href="${regOf(r)}.html?od=1"><span class="nt">${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</span><span class="nm">${esc(r.status)}, ${esc(cms(r)[0]||"No committee")}</span><span class="nd">${esc(w.replace(/^Overdue \u2013 /,""))}</span></a>`}).join("")+(hot.length>8?`<p class="mo">${hot.length-8} more overdue. Open a register and use Overdue only.</p>`:""):`<p class="empty">No overdue agenda. Everything is on track or finished.</p>`;
+$("tyb").innerHTML=TYG.map((g,i)=>`<tr class="gh"><td colspan="7">${[0,2,4,5,6].includes(i)?"Indorsement – ":""}${esc(g[0].replace(/^\d+\.\s*/,""))}</td></tr>`+g[1].map(tyRow).join("")).join("")+(TYX.length?`<tr class="gh"><td colspan="7">Other / previous types</td></tr>`+TYX.map(tyRow).join(""):"");
 dashx();return}
 const dS=data.filter(PF),dd=dS.filter(r=>!F.cm||cms(r).includes(F.cm)),cd=f=>dd.filter(f).length;
 const od=s=>cd(r=>r.status==s&&al(r)==AL.od);
@@ -157,9 +165,21 @@ if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load
 if(r.reportFile)await SB.storage.from("reports").remove([r.reportFile.id]);
 await wipeFiles(id)})}
 const M={ft:"title",fy:"type",fa:"author",fst:"status",fd:"filed",ftr:"timeReceived",ffl:"fileLink",fm:"mayor",fk:"remarks"};
-function fillTypes(bg){$("fy").innerHTML=TYG.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(x=>`<option>${esc(x)}</option>`).join("")}</optgroup>`).join("")+"<option>Other: Specify</option>"}
+const CLS=[["Indorsement",[0,2,4,5,6]],["Communication",[1]],["Barangay Documents",[3]],["Others",[7]]];
+const HLP={Indorsement:"Category names are headings only; pick a type under the heading.","Communication":"Choose a type under Correspondence and Communications.","Barangay Documents":"Choose a type under Barangay Documents.",Others:"Choose a type, or “Other: Specify” to type your own."};
+const clsOfType=t=>{if(/^Other:/.test(t||""))return"Others";const i=TYG.findIndex(g=>g[1].includes(t));const c=CLS.find(x=>x[1].includes(i));return c?c[0]:"Indorsement"};
+const curCls=()=>{const c=document.querySelector('input[name=dc]:checked');return c?c.value:"Indorsement"};
+function fillTypes(){const c=curCls(),gs=CLS.find(x=>x[0]==c)[1].map(i=>TYG[i]);
+$("fy").innerHTML=gs.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(x=>`<option>${esc(x)}</option>`).join("")}</optgroup>`).join("")+(c=="Others"?"<option>Other: Specify</option>":"");
+$("thn").textContent=HLP[c];oth();pr()}
+function pr(){const f=$("fd").value,c=curCls(),ed=editId&&data.find(x=>x.id==editId);
+if(ed&&ed.no&&!AUTO.test(ed.no)){$("fref").textContent=ed.no+" (manual)";return}
+if(!(c=="Indorsement"||c=="Others")||!/^\d{4}-\d{2}-\d{2}$/.test(f||"")){$("fref").textContent="Not applicable";return}
+const k=MON[+f.slice(5,7)-1]+" "+f.slice(0,4),key=f+($("ftr").value||"00:00");
+const n=data.filter(r=>isInd(r)&&r.id!=editId&&(!r.no||AUTO.test(r.no))&&/^\d{4}-\d{2}-\d{2}$/.test(r.filed||"")&&r.filed.slice(0,7)==f.slice(0,7)&&(r.filed+(r.timeReceived||"00:00"))<=key).length+1;
+$("fref").textContent=k+"-"+String(n).padStart(3,"0")+" (provisional)"}
 function openForm(id){editId=id||null;const r=id?data.find(x=>x.id==id):{filed:today(),type:PAGE=="barangay"?BT[0]:PAGE=="correspondence"?CT[0]:TY[0],status:ST[0],committee:CM[0]};if(id&&!r)return;
-fillTypes();$("fte").hidden=true;$("mt").textContent=id?"Edit agenda":"Add agenda";if(r.type&&![...$("fy").options].some(o=>o.value==r.type))$("fy").add(new Option(r.type));if(r.status&&![...$("fst").options].some(o=>o.value==r.status))$("fst").add(new Option(r.status));for(const k in M)$(k).value=r[M[k]]||"";$("fo").value="";oth();sess=(r.sessions||[]).slice();drawSess();coms=cms(r).length?cms(r).slice():[CM[0]];drawCom();reps=repList(r).map(x=>({no:x.no,link:x.link}));if(!reps.length)reps=[{no:"",link:""}];drawRep();$("fup").hidden=!AS;$("ff").value="";$("fcur").textContent=r.reportFile?"Current file: "+r.reportFile.name:"";$("dr").classList.add("on");$("dr").scrollTop=0}
+$("cls").innerHTML=CLS.map(c=>`<label><input type="radio" name="dc" value="${c[0]}"${c[0]==clsOfType(r.type)?" checked":""} onchange="fillTypes()">${c[0]}</label>`).join("");fillTypes();$("fte").hidden=true;$("mt").textContent=id?"Edit agenda":"Add agenda";if(r.type&&![...$("fy").options].some(o=>o.value==r.type))$("fy").add(new Option(r.type));if(r.status&&![...$("fst").options].some(o=>o.value==r.status))$("fst").add(new Option(r.status));for(const k in M)$(k).value=r[M[k]]||"";$("fo").value="";oth();sess=(r.sessions||[]).slice();drawSess();coms=cms(r).length?cms(r).slice():[CM[0]];drawCom();reps=repList(r).map(x=>({no:x.no,link:x.link}));if(!reps.length)reps=[{no:"",link:""}];drawRep();$("fd").oninput=$("ftr").oninput=pr;pr();$("fup").hidden=!AS;$("ff").value="";$("fcur").textContent=r.reportFile?"Current file: "+r.reportFile.name:"";$("dr").classList.add("on");$("dr").scrollTop=0}
 function oth(){$("fo").hidden=$("fy").value!="Other: Specify"}
 function closeForm(){$("dr").classList.remove("on")}
 let saving=false;
