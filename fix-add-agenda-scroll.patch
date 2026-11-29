@@ -1,0 +1,22 @@
+diff --git a/styles.css b/styles.css
+index 41c5167..ccb1506 100644
+--- a/styles.css
++++ b/styles.css
+@@ -129,12 +129,14 @@ main{grid-template-columns:minmax(0,1fr)}
+ #dr{inset:0;margin:auto;width:min(1040px,96vw);height:min(92vh,880px);display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border:1px solid var(--bd);border-radius:12px;box-shadow:0 24px 70px #0006;transform:scale(.97);opacity:0;pointer-events:none;transition:transform .15s,opacity .15s}
+ #dr.on{transform:none;opacity:1;pointer-events:auto}
+ #dr .dh{position:static;margin:0;padding:14px 20px}
+-#dr .mb{flex:1;overflow:auto;padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;align-content:start}
++#dr .mb{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;align-content:start}
+ #dr .mb section{display:grid;gap:10px;align-content:start;min-width:0}
+ #dr .mb section>.fs:first-child{border:0;padding:0;margin:0}
+-#dr .stw{grid-column:1/-1;display:grid;gap:6px}
++#dr .stw{grid-column:1/-1;display:grid;gap:6px;min-width:0}
++#dr .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
++#dr .mb input,#dr .mb select,#dr .mb textarea{min-width:0;max-width:100%}
+ #dr .sb{position:static;margin:0;padding:12px 20px}
+-@media(max-width:800px){#dr{width:100vw;height:100vh;height:100dvh;border-radius:0}#dr .mb{grid-template-columns:1fr}}
++@media(max-width:800px){#dr{width:100vw;height:100vh;height:100dvh;border-radius:0}#dr .mb{grid-template-columns:minmax(0,1fr)}}
+ /* Status picker */
+ .stb{width:100%;text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--card);color:var(--tx);font:500 14px var(--fb)}
+ .stb.ph{color:var(--mut)}.stb[aria-expanded=true]{border-color:var(--pri)}
