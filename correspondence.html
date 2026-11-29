@@ -7,11 +7,17 @@
 <body data-page="correspondence">
 <script src="shell.js"></script>
 <main>
+<div id="v-dash">
 <div class="kpis" id="kpis"></div>
+<div class="pg on two" style="margin-top:18px">
+<div class="card"><h2>Status summary</h2><div class="tw" style="max-height:520px;overflow:auto"><table class="ct"><thead id="sh"></thead><tbody id="ss1"></tbody></table></div><p class="hl" style="margin:8px 0 0">Statuses with no records are hidden.</p></div>
+<div class="card"><h2>Needs attention <span id="nc"></span></h2><div id="na" style="max-height:420px;overflow:auto"></div></div>
+</div>
+</div>
 <div class="pg on">
-<div class="card"><h2><span id="pt">Pipeline by Stage</span> <a onclick="setF('st','')">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
-<div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><label for="fs">Sort</label><select id="fs" onchange="srtSel(this.value)"><option value="filed:-1">Newest received</option><option value="dp:-1">Longest in pipeline</option><option value="ls:-1">Longest since meeting</option><option value="title:1">Title</option></select><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
-<div class="card"><h2><span><span id="rt">Correspondence Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
+<div class="card"><h2><span id="pt">Pipeline by stage</span> <a onclick="clearF()">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
+<div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><label for="fs">Sort</label><select id="fs" onchange="srtSel(this.value)"><option value="filed:-1">Newest received</option><option value="dp:-1">Longest in pipeline</option><option value="ls:-1">Longest since meeting</option><option value="pa:-1">Longest since approval</option><option value="title:1">Title</option></select><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
+<div class="card"><h2><span><span id="rt">Correspondence &amp; Communication Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
 <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
 </div>
 </main>
