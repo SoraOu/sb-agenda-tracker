@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SB Agenda Manager | Mogpog</title>
+<style>
+:root{
+  --maroon:#741d32;--maroon-dark:#561426;--maroon-soft:#f7edf0;
+  --bg:#f4f6f8;--surface:#fff;--surface-2:#fafbfc;--text:#202832;
+  --muted:#687482;--line:#e3e7eb;--green:#24734d;--green-bg:#e9f5ee;
+  --amber:#946200;--amber-bg:#fff5dc;--blue:#315d87;--blue-bg:#edf4fb;
+  --shadow:0 5px 18px rgba(25,35,45,.06);--radius:12px;
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{height:62px;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.2px}.seal{height:35px;width:35px;border:1px solid #ffffff80;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}
+.brand small{display:block;font-weight:400;opacity:.8;font-size:11px}.top-right{display:flex;align-items:center;gap:16px;font-size:12px}
+.layout{display:flex;min-height:calc(100vh - 62px)}.sidebar{width:225px;background:#fff;border-right:1px solid var(--line);padding:18px 12px;flex-shrink:0}
+.side-label{font-size:10px;font-weight:700;color:#9aa3ad;letter-spacing:1px;padding:12px 12px 7px}
+.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#46515d;text-decoration:none;margin:2px 0;font-size:13px}
+.nav .ico{width:18px;text-align:center;color:#7b8793}.nav.active{background:var(--maroon-soft);color:var(--maroon);font-weight:700}.nav.active .ico{color:var(--maroon)}
+.subnav{margin:2px 0 8px 30px;border-left:1px solid var(--line);padding-left:10px}.subnav a{display:block;padding:7px 9px;color:#687482;text-decoration:none;font-size:12px;border-radius:6px}.subnav a.current{color:var(--maroon);font-weight:700;background:#fbf5f7}
+.main{min-width:0;flex:1;padding:26px clamp(16px,3vw,38px) 40px;max-width:1700px;margin:0 auto}
+.crumb{color:var(--muted);font-size:12px;margin-bottom:7px}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+h1{font-size:24px;margin:0 0 4px;font-weight:700;letter-spacing:-.4px}.subtitle{color:var(--muted);font-size:13px}
+.btn{border:1px solid var(--line);background:#fff;color:#36414c;padding:9px 13px;border-radius:8px;font-weight:600;font-size:12px;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:#f8f9fa}.btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}.btn.primary:hover{background:var(--maroon-dark)}.btn.soft{background:var(--maroon-soft);border-color:#edd9df;color:var(--maroon)}.btn.danger{color:#a33636}.btn.small{padding:6px 9px;font-size:11px}
+.session-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:17px 19px;margin-bottom:17px}
+.session-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.session-title{font-weight:700;font-size:15px}.session-title span{color:var(--muted);font-weight:400;margin-left:8px;font-size:12px}
+.status{border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;background:var(--amber-bg);color:var(--amber);white-space:nowrap}
+.session-meta{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:14px}.meta-label{font-size:10px;color:#89939e;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}.meta-value{font-size:12px;font-weight:600}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.toolbar-left{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar-right{display:flex;gap:8px}
+.search{position:relative}.search input{width:230px;padding:9px 11px 9px 32px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}.search:before{content:"⌕";position:absolute;left:11px;top:5px;font-size:20px;color:#8b96a1}
+.workspace{display:grid;grid-template-columns:minmax(245px, .78fr) minmax(480px,2fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel-head h2{font-size:13px;margin:0}.panel-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.section-list{padding:8px}.section-row{display:flex;align-items:center;gap:8px;padding:11px 10px;border-radius:8px;border:1px solid transparent;margin:3px 0;cursor:pointer}
+.section-row:hover{background:#faf7f8}.section-row.selected{background:var(--maroon-soft);border-color:#ead5dc}
+.drag{color:#a5adb6;cursor:grab;font-size:15px}.chev{color:#89939e;width:12px}.section-name{font-size:12px;font-weight:600;flex:1}.count{font-size:10px;color:#697581;background:#f0f2f4;border-radius:12px;padding:3px 7px}
+.section-sub{padding:0 0 5px 37px;color:#8a949e;font-size:10px}
+.section-actions{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.section-actions .btn{flex:1;justify-content:center}
+.items-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.items-head h2{font-size:14px;margin:0}.items-head p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.section-tools{display:flex;gap:7px;align-items:center}
+.item-list{padding:8px 12px 12px}
+.item{border:1px solid var(--line);border-radius:9px;margin:7px 0;background:#fff;transition:.15s}
+.item.dragging{opacity:.45;border:1px dashed var(--maroon)}.item-main{display:grid;grid-template-columns:27px 1fr auto;gap:10px;padding:12px;align-items:start}
+.item-number{height:25px;width:25px;border-radius:7px;background:#f1f3f5;display:grid;place-items:center;font-size:11px;font-weight:700;color:#58636f}
+.item-title{font-weight:700;font-size:12px;margin-bottom:4px}.item-desc{font-size:11px;color:#66727e;margin-bottom:8px}
+.item-meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:#7b8691;font-size:10px}.item-meta b{color:#505c68;font-weight:600}
+.item-side{display:flex;align-items:center;gap:7px}.tag{font-size:10px;padding:4px 7px;border-radius:5px;background:#f1f3f5;color:#5d6874;white-space:nowrap}.tag.blue{background:var(--blue-bg);color:var(--blue)}.tag.green{background:var(--green-bg);color:var(--green)}.tag.amber{background:var(--amber-bg);color:var(--amber)}
+.menu{border:0;background:transparent;color:#7d8792;font-size:19px;padding:0 4px}.item-expanded{border-top:1px solid var(--line);padding:10px 12px 11px 49px;background:#fcfcfd;display:none}.item.open .item-expanded{display:block}.expanded-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field-label{font-size:10px;color:#8a949e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}.field-value{font-size:11px;color:#394550}
+.item-actions{display:flex;gap:7px;margin-top:10px}
+.empty{padding:38px 15px;text-align:center;color:#7a8590;font-size:12px}.empty strong{display:block;color:#46515d;font-size:13px;margin-bottom:5px}
+.bottom-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:13px 15px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.bottom-note{font-size:11px;color:#7b8691}.bottom-actions{display:flex;gap:8px}
+.help{margin-top:12px;color:#7b8691;font-size:11px;display:flex;gap:7px;align-items:flex-start}.help b{color:#56616d}
+.overlay{position:fixed;inset:0;background:#17212b70;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.overlay.show{display:flex}
+.modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 60px #0003}
+.modal-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0;font-size:15px}.close{border:0;background:transparent;font-size:22px;color:#75808b}
+.modal-body{padding:18px 20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-group.full{grid-column:1/-1}.form-group label{display:block;font-size:11px;font-weight:600;color:#596571;margin-bottom:5px}.form-group input,.form-group select,.form-group textarea{width:100%;border:1px solid #dce1e6;border-radius:7px;padding:9px 10px;outline:none;background:#fff;font-size:12px}.form-group textarea{min-height:76px;resize:vertical}.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#a86a7b;box-shadow:0 0 0 3px #741d3210}
+.hint{font-size:10px;color:#89939e;margin-top:4px}.modal-foot{padding:13px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;right:20px;bottom:20px;background:#26343f;color:#fff;padding:11px 15px;border-radius:8px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;z-index:40}.toast.show{opacity:1;transform:translateY(0)}
+.preview-paper{background:#fff;border:1px solid var(--line);padding:28px;max-width:760px;margin:18px auto;font-family:Georgia,serif;color:#222}.preview-paper h2{text-align:center;font-size:16px;margin:0}.preview-paper h3{text-align:center;font-size:13px;font-weight:400;margin:5px 0 20px}.preview-paper h4{font-size:12px;margin:18px 0 8px}.preview-paper p{font-size:11px;margin:6px 0}.preview-paper ol{font-size:11px;padding-left:25px}.preview-paper li{margin:7px 0}
+@media(max-width:1000px){.sidebar{width:190px}.workspace{grid-template-columns:240px minmax(0,1fr)}.session-meta{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.sidebar{display:none}.main{padding:18px 12px 28px}.page-head{flex-direction:column}.workspace{grid-template-columns:1fr}.session-meta{grid-template-columns:repeat(2,1fr)}.toolbar{align-items:stretch;flex-direction:column}.toolbar-right{justify-content:flex-end}.search input{width:100%}.search{flex:1}.item-main{grid-template-columns:25px 1fr}.item-side{grid-column:2;justify-content:flex-start}.expanded-grid{grid-template-columns:1fr 1fr}.bottom-bar{align-items:flex-start;flex-direction:column}.bottom-actions{width:100%;flex-wrap:wrap}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="seal">SB</div><div> SANGGUNIANG BAYAN <small>Municipality of Mogpog · Marinduque</small></div></div>
+  <div class="top-right"><span>Legislative Management System</span><span>●</span><strong>SB Secretariat</strong></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="side-label">MAIN MENU</div>
+  <a class="nav" href="#"><span class="ico">▦</span>Dashboard</a>
+  <a class="nav" href="#"><span class="ico">▤</span>Legislations</a>
+  <a class="nav" href="#"><span class="ico">▧</span>Barangay Documents</a>
+  <a class="nav" href="#"><span class="ico">✓</span>Signed Resolutions</a>
+  <a class="nav" href="#"><span class="ico">▣</span>Municipal Ordinances</a>
+  <a class="nav active" href="#"><span class="ico">▤</span>Sessions &amp; Agendas</a>
+  <div class="subnav"><a href="#">Session List</a><a href="#">Add Session</a><a class="current" href="#">Agenda Manager</a></div>
+  <a class="nav" href="#"><span class="ico">♧</span>Committees</a>
+  <a class="nav" href="#"><span class="ico">▥</span>Reports</a>
+  <div class="side-label">SYSTEM</div>
+  <a class="nav" href="#"><span class="ico">⚙</span>Settings</a>
+  <a class="nav" href="#"><span class="ico">◷</span>Audit Trail</a>
+</aside>
+<main class="main">
+  <div class="crumb">Sessions &amp; Agendas / Agenda Manager</div>
+  <div class="page-head">
+    <div><h1>Session Agenda Manager</h1><div class="subtitle">Organize the order of business and manage agenda items for each session.</div></div>
+    <div style="display:flex;gap:8px"><button class="btn" onclick="openPreview()">▧ Preview Agenda</button><button class="btn soft" onclick="showToast('Session details are ready to edit in this prototype.')">✎ Edit Session Details</button></div>
+  </div>
+
+  <section class="session-card">
+    <div class="session-top"><div class="session-title">45th Regular Session <span>Session No. 45 · 2026</span></div><span class="status">● Draft Agenda</span></div>
+    <div class="session-meta">
+      <div><div class="meta-label">Session Date</div><div class="meta-value">November 13, 2026 · Friday</div></div>
+      <div><div class="meta-label">Time</div><div class="meta-value">9:00 AM</div></div>
+      <div><div class="meta-label">Venue</div><div class="meta-value">SB Session Hall, 2nd Floor</div></div>
+      <div><div class="meta-label">Agenda Status</div><div class="meta-value">Draft · Not Yet Approved</div></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="search"><input id="searchItems" placeholder="Search agenda items..." oninput="renderItems()"></div>
+      <select id="filterStatus" class="btn" onchange="renderItems()" aria-label="Filter items"><option value="">All item statuses</option><option>For Discussion</option><option>For Referral</option><option>Deferred</option><option>Carry-Over</option></select>
+    </div>
+    <div class="toolbar-right"><button class="btn" onclick="showToast('This prototype supports section and item editing locally.')">↕ Reorder Guide</button><button class="btn primary" onclick="openItemModal()">＋ Add Agenda Item</button></div>
+  </div>
+
+  <div class="workspace">
+    <section class="panel">
+      <div class="panel-head"><div><h2>ORDER OF BUSINESS</h2><p>Choose a section to manage its agenda items</p></div><button class="btn small soft" onclick="openSectionModal()">＋ Section</button></div>
+      <div class="section-list" id="sectionList"></div>
+      <div class="section-actions"><button class="btn small" onclick="renameSection()">✎ Rename</button><button class="btn small" onclick="moveSection(-1)">↑</button><button class="btn small" onclick="moveSection(1)">↓</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head items-head"><div><h2 id="selectedTitle">B. Referral of Proposed Measures</h2><p id="selectedSub">Agenda items under this section</p></div><div class="section-tools"><button class="btn small" onclick="openItemModal()">＋ Add Item</button></div></div>
+      <div class="item-list" id="itemList"></div>
+    </section>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-note">Changes in this demo are kept in the current browser session only.</div>
+    <div class="bottom-actions"><button class="btn" onclick="showToast('Draft changes saved in this demo.')">Save Draft</button><button class="btn" onclick="openPreview()">Preview / Print</button><button class="btn primary" onclick="finalizeAgenda()">Finalize Agenda</button></div>
+  </div>
+  <div class="help"><span>ⓘ</span><span><b>Workflow tip:</b> Add an agenda item by linking an existing record whenever possible. The originating document remains in its original register; the agenda only stores a session-specific link and action history. Proposed agenda action is not the same as the actual action taken during the session.</span></div>
+</main>
+</div>
+
+<div class="overlay" id="sectionOverlay"><div class="modal">
+  <div class="modal-head"><h3 id="sectionModalTitle">Add Agenda Section</h3><button class="close" onclick="closeModal('sectionOverlay')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group full"><label>Section Name / Heading</label><input id="sectionName" placeholder="e.g. Referral of Proposed Measures"></div>
+    <div class="form-group"><label>Section Label</label><input id="sectionLabel" placeholder="e.g. B."></div>
+    <div class="form-group"><label>Section Type</label><select id="sectionType"><option>Standard</option><option>Opening Proceedings</option><option>Calendar of Business</option><option>Closing</option><option>Custom</option></select></div>
+    <div class="form-group full"><label>Description (Optional)</label><textarea id="sectionDescription" placeholder="Short internal note about this section"></textarea></div>
+    <div class="form-group"><label>Display Order</label><input id="sectionOrder" type="number" min="1" value="1"></div>
+    <div class="form-group"><label>Section Settings</label><select id="sectionActive"><option value="active">Active · Show in agenda</option><option value="inactive">Inactive · Hide from print</option></select></div>
+  </div></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('sectionOverlay')">Cancel</button><button class="btn primary" onclick="saveSection()">Save Section</button></div>
+</div></div>
+
+<div class="overlay" id="itemOverlay"><div class="modal">
+  <div class="modal-head"><h3 id="itemModalTitle">Add Agenda Item</h3><button class="close" onclick="closeModal('itemOverlay')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Source Type</label><select id="itemSource" onchange="toggleSourceHint()"><option>Existing Document</option><option>Manual Agenda Entry</option></select></div>
+    <div class="form-group"><label>Link Existing Record</label><select id="itemRecord"><option value="">Select a document (demo)</option><option>Proposed Municipal Ordinance – TODA Standards</option><option>Barangay Resolution No. 06-2026 – Anapog-Sibucao</option><option>Request for Canal Rehabilitation – Market Site</option><option>Committee Report – Infrastructure and Public Works</option></select><div class="hint" id="sourceHint">Linking a record should auto-fill its title, origin, and received date.</div></div>
+    <div class="form-group full"><label>Agenda Item Title</label><input id="itemTitle" placeholder="Enter the agenda item title"></div>
+    <div class="form-group full"><label>Description / Brief</label><textarea id="itemDescription" placeholder="Optional summary to appear in the agenda"></textarea></div>
+    <div class="form-group"><label>Agenda Section</label><select id="itemSection"></select></div>
+    <div class="form-group"><label>Originating Office / Barangay</label><input id="itemOrigin" placeholder="Auto-filled or enter manually"></div>
+    <div class="form-group"><label>Date Received</label><input id="itemDate" type="date"></div>
+    <div class="form-group"><label>Committee Assignment</label><select id="itemCommittee"><option>None / Not Yet Assigned</option><option>Committee on Infrastructure and Public Works</option><option>Committee on Rules and Legal Matters</option><option>Committee on Health, Nutrition and Sanitation</option><option>Joint Committee Referral</option></select><div class="hint">Joint referrals may be assigned to more than one committee in the full system.</div></div>
+    <div class="form-group"><label>Proposed Agenda Action</label><select id="itemProposed"><option>For Discussion</option><option>For Referral</option><option>For Committee Report</option><option>For Deliberation</option><option>For Approval</option><option>For Information</option></select></div>
+    <div class="form-group"><label>Current Item Status</label><select id="itemStatus"><option>For Discussion</option><option>For Referral</option><option>Deferred</option><option>Carry-Over</option></select></div>
+    <div class="form-group full"><label>Remarks / Instructions</label><textarea id="itemRemarks" placeholder="Optional internal remarks"></textarea></div>
+  </div></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('itemOverlay')">Cancel</button><button class="btn primary" onclick="saveItem()">Save Agenda Item</button></div>
+</div></div>
+
+<div class="overlay" id="previewOverlay"><div class="modal" style="width:min(850px,100%)">
+  <div class="modal-head"><h3>Agenda Preview</h3><button class="close" onclick="closeModal('previewOverlay')">×</button></div>
+  <div class="modal-body"><div id="previewContent"></div></div>
+  <div class="modal-foot"><button class="btn" onclick="closeModal('previewOverlay')">Close</button><button class="btn primary" onclick="window.print()">Print Agenda</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+let sections=[
+ {id:1,label:"A.",name:"Opening Proceedings",type:"Opening Proceedings",description:"Call to Order, Prayer, National Anthem, Roll Call, Quorum, and approval of minutes",active:true},
+ {id:2,label:"B.",name:"Referral of Proposed Measures",type:"Calendar of Business",description:"Newly received measures for referral",active:true},
+ {id:3,label:"C.",name:"Committee Reports",type:"Calendar of Business",description:"Reports submitted by standing and special committees",active:true},
+ {id:4,label:"D.",name:"Unfinished Business",type:"Calendar of Business",description:"Matters carried over from previous sessions",active:true},
+ {id:5,label:"E.",name:"Business for the Day",type:"Calendar of Business",description:"Matters scheduled for consideration",active:true},
+ {id:6,label:"F.",name:"Unassigned Business",type:"Calendar of Business",description:"Items awaiting assignment or scheduling",active:true},
+ {id:7,label:"G.",name:"Announcements / Reminders",type:"Standard",description:"Announcements and reminders",active:true},
+ {id:8,label:"H.",name:"Adjournment",type:"Closing",description:"Closing proceedings",active:true}
+];
+let items=[
+ {id:1,section:2,title:"Proposed Municipal Ordinance – TODA Standards",description:"An ordinance prescribing minimum standards for accreditation, recognition, terminals, and operations of TODAs in the Municipality of Mogpog.",origin:"Municipal Government / Proposed Measure",date:"2026-11-05",committee:"Committee on Rules and Legal Matters",proposed:"For Referral",status:"For Referral",remarks:"For committee evaluation and recommendation."},
+ {id:2,section:2,title:"Barangay Resolution No. 06-2026 – Anapog-Sibucao",description:"Request for the provision of fifteen (15) toilet bowls for community facilities.",origin:"Barangay Anapog-Sibucao",date:"2026-10-28",committee:"None / Not Yet Assigned",proposed:"For Discussion",status:"For Discussion",remarks:"Check supporting documents."},
+ {id:3,section:3,title:"Committee Report – Infrastructure and Public Works",description:"Report on the committee meeting concerning the proposed canal rehabilitation along the Market Site.",origin:"Committee on Infrastructure and Public Works",date:"2026-11-10",committee:"Committee on Infrastructure and Public Works",proposed:"For Committee Report",status:"For Discussion",remarks:""},
+ {id:4,section:4,title:"Request for Canal Rehabilitation – Market Site",description:"Follow-up matter concerning the lined canal rehabilitation along Bonifacio and Rizal Streets.",origin:"Poblacion Market Site",date:"2026-10-15",committee:"Committee on Infrastructure and Public Works",proposed:"For Deliberation",status:"Carry-Over",remarks:"Carried over from previous session."}
+];
+let selectedSection=2,editingItem=null,editingSection=null,dragged=null;
+const $=id=>document.getElementById(id);
+function renderSections(){
+ $('sectionList').innerHTML=sections.map(s=>`<div class="section-row ${s.id===selectedSection?'selected':''}" onclick="selectSection(${s.id})" draggable="true" ondragstart="dragSection(event,${s.id})" ondragover="event.preventDefault()" ondrop="dropSection(event,${s.id})">
+ <span class="drag">⠿</span><span class="chev">›</span><span class="section-name">${s.label} ${escapeHtml(s.name)}</span><span class="count">${items.filter(i=>i.section===s.id).length}</span></div>`).join('');
+ const s=sections.find(x=>x.id===selectedSection);$('selectedTitle').textContent=s?`${s.label} ${s.name}`:'Select a section';$('selectedSub').textContent=s?.description||'Agenda items under this section';
+ $('itemSection').innerHTML=sections.map(s=>`<option value="${s.id}">${s.label} ${escapeHtml(s.name)}</option>`).join('');
+}
+function selectSection(id){selectedSection=id;renderSections();renderItems()}
+function renderItems(){
+ let q=$('searchItems').value.toLowerCase(),f=$('filterStatus').value;
+ let rows=items.filter(i=>i.section===selectedSection&&(!q||(i.title+i.description+i.origin+i.committee).toLowerCase().includes(q))&&(!f||i.status===f));
+ $('itemList').innerHTML=rows.length?rows.map((i,n)=>`<article class="item" id="item-${i.id}">
+ <div class="item-main"><div class="item-number">${n+1}</div><div><div class="item-title">${escapeHtml(i.title)}</div><div class="item-desc">${escapeHtml(i.description||'No description provided.')}</div><div class="item-meta"><span>Origin: <b>${escapeHtml(i.origin||'Not specified')}</b></span><span>Received: <b>${i.date||'—'}</b></span><span>Committee: <b>${escapeHtml(i.committee)}</b></span></div></div>
+ <div class="item-side"><span class="tag ${i.status==='Carry-Over'?'amber':i.status==='For Referral'?'blue':i.status==='Deferred'?'amber':'green'}">${escapeHtml(i.status)}</span><button class="menu" title="More options" onclick="toggleItem(${i.id})">⋯</button></div></div>
+ <div class="item-expanded"><div class="expanded-grid"><div><div class="field-label">Proposed Agenda Action</div><div class="field-value">${escapeHtml(i.proposed)}</div></div><div><div class="field-label">Actual Session Action</div><div class="field-value">To be recorded during / after session</div></div><div><div class="field-label">Remarks</div><div class="field-value">${escapeHtml(i.remarks||'None')}</div></div></div>
+ <div class="item-actions"><button class="btn small" onclick="editItem(${i.id})">Edit Item</button><button class="btn small" onclick="moveItem(${i.id},-1)">Move Up</button><button class="btn small" onclick="moveItem(${i.id},1)">Move Down</button><button class="btn small" onclick="carryItem(${i.id})">Carry to Unfinished Business</button><button class="btn small danger" onclick="deleteItem(${i.id})">Remove</button></div></div></article>`).join(''):'<div class="empty"><strong>No agenda items found</strong>Add an item to this section or adjust your search/filter.</div>';
+}
+function escapeHtml(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toggleItem(id){$('item-'+id).classList.toggle('open')}
+function openSectionModal(id=null){editingSection=id;let s=sections.find(x=>x.id===id);$('sectionModalTitle').textContent=s?'Edit Agenda Section':'Add Agenda Section';$('sectionName').value=s?.name||'';$('sectionLabel').value=s?.label||'';$('sectionType').value=s?.type||'Standard';$('sectionDescription').value=s?.description||'';$('sectionOrder').value=s?sections.indexOf(s)+1:sections.length+1;$('sectionActive').value=s?.active===false?'inactive':'active';$('sectionOverlay').classList.add('show')}
+function saveSection(){let name=$('sectionName').value.trim();if(!name){showToast('Please enter a section name.');return}let data={label:$('sectionLabel').value.trim(),name,type:$('sectionType').value,description:$('sectionDescription').value.trim(),active:$('sectionActive').value==='active'};if(editingSection){Object.assign(sections.find(x=>x.id===editingSection),data)}else{let id=Math.max(0,...sections.map(s=>s.id))+1;sections.splice(Math.max(0,Number($('sectionOrder').value)-1),0,{id,...data});selectedSection=id}closeModal('sectionOverlay');renderSections();renderItems();showToast('Agenda section saved.')}
+function renameSection(){if(!selectedSection)return;openSectionModal(selectedSection)}
+function moveSection(dir){let idx=sections.findIndex(s=>s.id===selectedSection),to=idx+dir;if(to<0||to>=sections.length)return;[sections[idx],sections[to]]=[sections[to],sections[idx]];renderSections()}
+function dragSection(e,id){dragged=id;e.dataTransfer.effectAllowed='move'}
+function dropSection(e,target){e.preventDefault();if(dragged===null||dragged===target)return;let a=sections.findIndex(s=>s.id===dragged),b=sections.findIndex(s=>s.id===target),[s]=sections.splice(a,1);sections.splice(b,0,s);dragged=null;renderSections()}
+function openItemModal(id=null){editingItem=id;let i=items.find(x=>x.id===id);$('itemModalTitle').textContent=i?'Edit Agenda Item':'Add Agenda Item';$('itemSource').value='Existing Document';$('itemRecord').value='';$('itemTitle').value=i?.title||'';$('itemDescription').value=i?.description||'';$('itemSection').value=i?.section||selectedSection;$('itemOrigin').value=i?.origin||'';$('itemDate').value=i?.date||'';$('itemCommittee').value=i?.committee||'None / Not Yet Assigned';$('itemProposed').value=i?.proposed||'For Discussion';$('itemStatus').value=i?.status||'For Discussion';$('itemRemarks').value=i?.remarks||'';$('itemOverlay').classList.add('show')}
+function editItem(id){openItemModal(id)}
+function saveItem(){let title=$('itemTitle').value.trim();if(!title){showToast('Please enter an agenda item title.');return}let data={title,description:$('itemDescription').value.trim(),section:Number($('itemSection').value),origin:$('itemOrigin').value.trim()||'Not specified',date:$('itemDate').value,committee:$('itemCommittee').value,proposed:$('itemProposed').value,status:$('itemStatus').value,remarks:$('itemRemarks').value.trim()};if(editingItem)Object.assign(items.find(x=>x.id===editingItem),data);else items.push({id:Math.max(0,...items.map(x=>x.id))+1,...data});selectedSection=data.section;closeModal('itemOverlay');renderSections();renderItems();showToast('Agenda item saved.')}
+function deleteItem(id){if(!confirm('Remove this item from the session agenda? The original document record will not be deleted.'))return;items=items.filter(i=>i.id!==id);renderSections();renderItems();showToast('Agenda item removed from this session.')}
+function moveItem(id,dir){let group=items.filter(i=>i.section===selectedSection),idx=group.findIndex(i=>i.id===id),to=idx+dir;if(to<0||to>=group.length)return;let a=items.indexOf(group[idx]),b=items.indexOf(group[to]);[items[a],items[b]]=[items[b],items[a]];renderItems()}
+function carryItem(id){let target=sections.find(s=>s.name.toLowerCase().includes('unfinished'));if(!target){showToast('Create an Unfinished Business section first.');return}let i=items.find(x=>x.id===id);i.section=target.id;i.status='Carry-Over';selectedSection=target.id;renderSections();renderItems();showToast('Item moved to Unfinished Business.')}
+function toggleSourceHint(){let manual=$('itemSource').value==='Manual Agenda Entry';$('itemRecord').disabled=manual;$('sourceHint').textContent=manual?'Manual entry: provide the title, origin, and date yourself.':'Linking a record should auto-fill its title, origin, and received date.'}
+$('itemRecord').addEventListener('change',e=>{let v=e.target.value;if(!v)return;$('itemTitle').value=v;$('itemOrigin').value=v.includes('Barangay')?'Barangay Anapog-Sibucao':'Municipal Government / Originating Office';$('itemDate').value='2026-11-05';});
+function closeModal(id){$(id).classList.remove('show')}
+function showToast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function openPreview(){let content=sections.filter(s=>s.active).map(s=>{let its=items.filter(i=>i.section===s.id);return `<h4>${escapeHtml(s.label)} ${escapeHtml(s.name).toUpperCase()}</h4>${its.length?'<ol>'+its.map(i=>`<li><b>${escapeHtml(i.title)}</b>${i.description?`<p>${escapeHtml(i.description)}</p>`:''}</li>`).join('')+'</ol>':'<p><i>No items listed.</i></p>'}`}).join('');$('previewContent').innerHTML=`<div class="preview-paper"><h2>REPUBLIC OF THE PHILIPPINES</h2><h3>Province of Marinduque · Municipality of Mogpog<br>SANGGUNIANG BAYAN</h3><p style="text-align:center"><b>AGENDA</b><br>45th Regular Session<br>November 13, 2026 · 9:00 AM<br>SB Session Hall, 2nd Floor</p>${content}</div>`;$('previewOverlay').classList.add('show')}
+function finalizeAgenda(){if(!confirm('Finalize this agenda? This will mark it ready for approval/publication in the full system.'))return;document.querySelector('.status').textContent='● For Approval';document.querySelector('.status').style.background='var(--blue-bg)';document.querySelector('.status').style.color='var(--blue)';document.querySelectorAll('.meta-value')[3].textContent='For Approval';showToast('Agenda marked For Approval in this demo.')}
+renderSections();renderItems();
+</script>
+</body>
+</html>

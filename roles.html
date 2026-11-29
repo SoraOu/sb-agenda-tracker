@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roles – Sangguniang Bayan Agenda Tracker</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="theme.js"></script></head>
+<body data-page="roles" class="lock">
+<script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+<script src="shell.js"></script>
+<main><div id="sv"></div></main>
+<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
+<div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+<div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+<button class="pri" onclick="login()">Sign in</button></div>
+<dialog id="fm"><form id="ff2"></form></dialog>
+<div id="ts" class="ts" role="status" aria-live="polite"></div>
+<script src="common.js"></script><script src="system.js"></script>
+</body></html>

@@ -4,24 +4,26 @@ Static web app (vanilla HTML/JS) with a Supabase backend (Postgres + Auth + Stor
 
 ## Files
 **Pages** (one per window; the nav bar links between them)
-- `index.html` – About SB / Home (committee workload + types of documents)
+- `index.html` – Home (committee workload + types of documents)
+- `correspondence.html` – Correspondence & Communication register (same register code, filtered to that type group)
+- `resolutions.html`, `ordinances.html` – Signed Resolutions and Municipal Ordinances registers
+- `audit.html`, `settings.html`, `roles.html` – Audit Trail, Settings, Roles (`system.js`, `common.js`)
+- `sessions.html` + `sessions-page.js` + `sessions.js` – Sessions & Agenda (Order of Business, agenda items linked to register records, session actions, carry-over). See `SESSIONS_AGENDA.md`
 - `legislative.html` – Legislative Documents register
 - `barangay.html` – Barangay Documents register
-- `municipal.html` – Municipal Ordinances register
-- `signed.html` – Signed Resolutions register (approved resolutions)
 
 **Shared code** (loaded by every page, so a fix is made once)
 - `styles.css` – all styling
 - `theme.js` – colour themes and light/dark mode
-- `similarity.js` – similar-document detection (75%+ match) on every register; classification choices, reference numbers, Audit Trail. Load after `app.js`
-- `shell.js` – masthead, maroon navigation bar, Filter by sidebar and search row
-- `masthead.jpg` – masthead image (seal, title and members)
+- `shell.js` – page header and navigation bar
 - `app.js` – data, Supabase sync, alerts, tables, Add/Edit form, sign-in
 - `logo.jpg` – the Sangguniang Bayan seal
 
 **Config / backend**
 - `config.js` – your Supabase URL and anon key (the only file you need to edit)
 - `supabase/schema.sql` – database table, security policies, storage bucket
+- `supabase/system_schema.sql` – tables for Resolutions/Ordinances, Audit Trail and Settings (run once)
+- `supabase/sessions_schema.sql` – Sessions & Agenda tables (run once, after `schema.sql`)
 - `.nojekyll` – tells GitHub Pages to serve files as-is
 
 ## Setup
@@ -41,8 +43,8 @@ Static web app (vanilla HTML/JS) with a Supabase backend (Postgres + Auth + Stor
 Copy `legislative.html`, change `data-page` and the `<title>`, then add a line to the `NAV` list in `shell.js`.
 Old bookmarks such as `/#register` and `/#barangay` are redirected to the new pages by `index.html`.
 
-## Similar-document detection
-
-When a new agenda is saved and an existing document in any register is 75% or more similar (or has the same sender, type, number and year), a "Similar Documents Detected" pop-up lists the matches and asks how to classify the new document (new, revised version, resubmission, supplemental/related, or manual verification). Decisions get a reference number (`SB-YYYY-NNNN`), link to the original document, and appear under **Audit Trail** in the nav bar.
-
-With Supabase, run `supabase/similarity.sql` once so the history can be stored.
+## Notes on the combined design
+- Legislative = non-barangay, non-correspondence types; Correspondence = type group 2; Barangay = type group 4. Letters and other correspondence now sit in their own register.
+- Indorsement reference numbers are MONTH YEAR-001 by date and time received. Numbers already entered by hand are left alone, and numbers are recalculated when a record is saved (not when one is deleted).
+- Roles page is reference only; access is not yet restricted by role.
+- `reference-designs/` holds the earlier prototypes (overall mock-up, Agenda Manager, Dashboard, Legislative, Committees, Reports Center) for reference only.

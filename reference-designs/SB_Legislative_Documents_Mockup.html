@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legislative Documents | SB Mogpog</title>
+<style>
+:root{--maroon:#741f32;--maroon2:#8d3045;--ink:#25252b;--muted:#777982;--line:#e8e6e4;--bg:#f6f5f3;--white:#fff;--soft:#f7edef;--green:#28764b;--amber:#a66a17;--blue:#315f91;--shadow:0 8px 24px rgba(38,25,28,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh}
+.sidebar{width:248px;background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 25px;border-bottom:1px solid var(--line)}
+.seal{width:40px;height:40px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:.5px}
+.brand strong{display:block;font-size:13px}.brand small{color:var(--muted);font-size:11px}
+.nav-label{font-size:10px;font-weight:800;color:#a0a0a5;letter-spacing:1.2px;padding:22px 12px 8px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:2px 0;border-radius:8px;text-decoration:none;color:#5d5e65;font-size:13px}
+.nav a.active{background:var(--soft);color:var(--maroon);font-weight:700}.nav .ico{width:18px;text-align:center;font-size:15px}
+.sidebar-foot{margin-top:auto;border-top:1px solid var(--line);padding:16px 10px 0;color:var(--muted);font-size:11px}
+.main{min-width:0;flex:1}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--ink)}.user{display:flex;align-items:center;gap:10px;font-size:12px}.avatar{width:32px;height:32px;border-radius:50%;background:#f0e1e5;color:var(--maroon);display:grid;place-items:center;font-weight:800}
+.content{max-width:1480px;margin:auto;padding:30px 34px 48px}
+.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}
+.eyebrow{font-size:10px;color:var(--maroon);font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:26px;margin:5px 0 5px;letter-spacing:-.5px}.sub{color:var(--muted);margin:0;font-size:13px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:10px 14px;color:#4a4b51;font-weight:650;font-size:12px}
+.btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}.btn:hover{filter:brightness(.97)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:17px 18px;box-shadow:var(--shadow)}
+.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.metric-icon{width:29px;height:29px;border-radius:8px;background:var(--soft);color:var(--maroon);display:grid;place-items:center}
+.metric strong{display:block;font-size:25px;margin:10px 0 2px;letter-spacing:-.5px}.metric small{color:var(--muted);font-size:11px}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:10px 10px 0 0;padding:15px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.tab{border:0;background:transparent;padding:9px 12px;border-radius:6px;color:#696a70;font-size:12px}.tab.active{background:var(--soft);color:var(--maroon);font-weight:750}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.field{border:1px solid var(--line);background:#fff;border-radius:7px;padding:9px 11px;color:#5d5e65;font-size:12px;min-width:145px}.search{min-width:235px}
+.table-wrap{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden;box-shadow:var(--shadow)}
+.table-head{display:flex;justify-content:space-between;padding:12px 17px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;text-align:left}th{background:#fbfaf9;color:#888991;font-size:10px;text-transform:uppercase;letter-spacing:.7px;font-weight:750;padding:12px 15px;border-bottom:1px solid var(--line)}td{padding:14px 15px;border-bottom:1px solid #f0eeee;vertical-align:middle;font-size:12px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#fdfbfb}
+.doc-title{font-weight:700;color:#303037;display:block;max-width:430px;line-height:1.4}.doc-sub{display:block;color:#96969c;font-size:10px;margin-top:4px}
+.ref{font-weight:750;color:var(--maroon);white-space:nowrap}.type{color:#60616a}.date{white-space:nowrap;color:#666871}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:750;white-space:nowrap;background:#f0f0f1;color:#65666d}
+.pill.green{background:#eaf5ee;color:#28764b}.pill.amber{background:#fbf2e5;color:#986116}.pill.blue{background:#edf3fa;color:#315f91}.pill.red{background:#f8ebee;color:#96374c}.pill.gray{background:#f0f0f1;color:#65666d}
+.more{border:0;background:transparent;font-size:18px;color:#777;line-height:1}
+.bottom{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+.pages{display:flex;gap:5px}.pages button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:6px 9px;color:#555}.pages button.sel{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.lower{display:grid;grid-template-columns:1.3fr .7fr;gap:15px;margin-top:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+.panel h3{font-size:13px;margin:0 0 4px}.panel p{font-size:11px;color:var(--muted);margin:0 0 14px}
+.stage{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stage-item{background:#faf8f7;border-radius:7px;padding:12px}.stage-item b{font-size:19px;display:block}.stage-item span{font-size:10px;color:var(--muted)}
+.attention{display:flex;gap:10px;padding:9px 0;border-top:1px solid #f0eeee}.attention:first-of-type{border-top:0}.dot{width:7px;height:7px;background:#c58a35;border-radius:50%;margin-top:5px;flex-shrink:0}.attention b{font-size:11px;display:block}.attention span{font-size:10px;color:var(--muted)}
+.notice{font-size:10px;color:#92939a;margin-top:18px}
+@media(max-width:1050px){.sidebar{width:210px}.metrics{grid-template-columns:repeat(2,1fr)}.content{padding:24px 20px}.topbar{padding:0 20px}.lower{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{display:none}.heading{flex-direction:column}.topbar{height:58px}.content{padding:20px 12px}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:21px}.table-wrap{overflow-x:auto}table{min-width:900px}.toolbar{align-items:flex-start}.filters{width:100%}.search{flex:1;min-width:180px}.stage{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="seal">SB</div><div><strong>SANGGUNIANG BAYAN</strong><small>Municipality of Mogpog</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <a href="#"><span class="ico">▦</span>Dashboard</a>
+    <a class="active" href="#"><span class="ico">▤</span>Legislations</a>
+    <a href="#"><span class="ico">▧</span>Barangay Documents</a>
+    <a href="#"><span class="ico">✍</span>Signed Resolutions</a>
+    <a href="#"><span class="ico">▣</span>Municipal Ordinances</a>
+    <a href="#"><span class="ico">▦</span>Sessions &amp; Agendas</a>
+    <a href="#"><span class="ico">▥</span>Committees</a>
+    <a href="#"><span class="ico">▧</span>Reports</a>
+  </nav>
+  <div class="nav-label">ADMINISTRATION</div>
+  <nav class="nav"><a href="#"><span class="ico">⚙</span>Settings</a><a href="#"><span class="ico">◷</span>Audit Trail</a></nav>
+  <div class="sidebar-foot">LEGISLATIVE MANAGEMENT SYSTEM<br>Version 1.0 · Mogpog, Marinduque</div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">Workspace&nbsp; / &nbsp;<b>Legislations</b></div><div class="user"><span>SB Secretariat</span><div class="avatar">SB</div></div></header>
+<div class="content">
+  <div class="heading">
+    <div><div class="eyebrow">Document Registry</div><h1>Legislative Documents</h1><p class="sub">Receive, track, and manage documents transmitted or indorsed to the Sangguniang Bayan.</p></div>
+    <div class="actions"><button class="btn">⇩ Export List</button><button class="btn">＋ Advanced Filters</button><button class="btn primary" onclick="alert('Demo only: open the Receive Legislative Document form.')">＋ Receive Document</button></div>
+  </div>
+  <section class="metrics">
+    <div class="metric"><div class="metric-top"><span>Total Documents Received</span><span class="metric-icon">▤</span></div><strong>248</strong><small>All registered legislative documents</small></div>
+    <div class="metric"><div class="metric-top"><span>In Process</span><span class="metric-icon">◷</span></div><strong>36</strong><small>Currently undergoing legislative action</small></div>
+    <div class="metric"><div class="metric-top"><span>For Follow-Up</span><span class="metric-icon">!</span></div><strong>12</strong><small>Awaiting action or additional requirements</small></div>
+    <div class="metric"><div class="metric-top"><span>Completed This Year</span><span class="metric-icon">✓</span></div><strong>84</strong><small>Documents with completed processing</small></div>
+  </section>
+  <section class="toolbar">
+    <div class="tabs">
+      <button class="tab active" data-filter="all">All Documents <b>248</b></button>
+      <button class="tab" data-filter="inprocess">In Process</button>
+      <button class="tab" data-filter="follow">For Follow-Up</button>
+      <button class="tab" data-filter="completed">Completed</button>
+    </div>
+    <div class="filters">
+      <input class="field search" id="search" placeholder="⌕  Search title, reference no., office...">
+      <select class="field" id="typeFilter"><option value="">All Document Types</option><option>Proposed Ordinance</option><option>Proposed Resolution</option><option>Barangay Resolution</option><option>Indorsement</option><option>Communication</option></select>
+      <select class="field" id="statusFilter"><option value="">All Statuses</option><option>Received</option><option>For Follow-Up</option><option>For 1st Reading</option><option>For 2nd Reading</option><option>For 3rd Reading</option><option>For Preparation of Resolution</option><option>For Signature</option><option>Completed / Filed</option></select>
+    </div>
+  </section>
+  <section class="table-wrap">
+    <div class="table-head"><span><b id="count">Showing 8</b> of 248 records</span><span>Sorted by: <b>Most Recently Updated ▾</b></span></div>
+    <table>
+      <thead><tr><th style="width:12%">Reference No.</th><th style="width:39%">Document Title / Subject</th><th style="width:15%">Document Type</th><th style="width:13%">Originating Office</th><th style="width:10%">Date Received</th><th style="width:11%">Current Status</th><th></th></tr></thead>
+      <tbody id="rows">
+        <tr data-status="inprocess" data-type="Proposed Ordinance"><td class="ref">LD-2026-0248</td><td><span class="doc-title">An Ordinance Establishing the Municipal Gender and Development Code of Mogpog</span><span class="doc-sub">Linked agenda: 45th Regular Session · Item 04</span></td><td class="type">Proposed Ordinance</td><td>Office of the Mayor</td><td class="date">Nov 26, 2026</td><td><span class="pill blue">For 2nd Reading</span></td><td><button class="more" title="More actions">⋯</button></td></tr>
+        <tr data-status="follow" data-type="Barangay Resolution"><td class="ref">LD-2026-0247</td><td><span class="doc-title">Request for the Provision of Additional Toilet Bowls for Barangay Anapog-Sibucao</span><span class="doc-sub">Barangay Resolution No. 06-2026</span></td><td class="type">Barangay Resolution</td><td>Brgy. Anapog-Sibucao</td><td class="date">Nov 25, 2026</td><td><span class="pill amber">For Follow-Up</span></td><td><button class="more">⋯</button></td></tr>
+        <tr data-status="inprocess" data-type="Proposed Resolution"><td class="ref">LD-2026-0246</td><td><span class="doc-title">A Resolution Requesting the Provincial Government to Rehabilitate the Drainage Canal Along Rizal Street</span><span class="doc-sub">Referred to Committee on Infrastructure and Public Works</span></td><td class="type">Proposed Resolution</td><td>Office of the Vice Mayor</td><td class="date">Nov 24, 2026</td><td><span class="pill blue">Pending Committee Report</span></td><td><button class="more">⋯</button></td></tr>
+        <tr data-status="completed" data-type="Proposed Resolution"><td class="ref">LD-2026-0245</td><td><span class="doc-title">A Resolution Congratulating the Nursing Graduates of MSU-CAHS for Their 100% Passing Rate</span><span class="doc-sub">Resolution No. 215-2026 · Signed and released</span></td><td class="type">Proposed Resolution</td><td>MSU-CAHS</td><td class="date">Nov 21, 2026</td><td><span class="pill green">Completed / Filed</span></td><td><button class="more">⋯</button></td></tr>
+        <tr data-status="inprocess" data-type="Indorsement"><td class="ref">LD-2026-0244</td><td><span class="doc-title">Indorsement of the Supplemental Investment Program for Supplemental Budget No. 01-2026</span><span class="doc-sub">Amount: ₱32,633,411.47</span></td><td class="type">Indorsement</td><td>Office of the Mayor</td><td class="date">Nov 20, 2026</td><td><span class="pill blue">For 3rd Reading</span></td><td><button class="more">⋯</button></td></tr>
+        <tr data-status="follow" data-type="Communication"><td class="ref">LD-2026-0243</td><td><span class="doc-title">Submission of Supporting Documents for the Proposed Municipal Meat Inspection Code</span><span class="doc-sub">Required attachments not yet complete</span></td><td class="type">Communication</td><td>Municipal Agriculture Office</td><td class="date">Nov 19, 2026</td><td><span class="pill amber">Awaiting Supporting Documents</span></td><td><button class="more">⋯</button></td></tr>
+        <tr data-status="inprocess" data-type="Proposed Ordinance"><td class="ref">LD-2026-0242</td><td><span class="doc-title">An Ordinance Regulating Videoke Operations in Designated Areas of the Municipality</span><span class="doc-sub">For committee review and report</span></td><td class="type">Proposed Ordinance</td><td>Office of the Mayor</td><td class="date">Nov 18, 2026</td><td><span class="pill blue">Pending Deliberation</span></td><td><button class="more">⋯</button></td></tr>
+        <tr data-status="completed" data-type="Barangay Resolution"><td class="ref">LD-2026-0241</td><td><span class="doc-title">Concurrence with Barangay Investment Monitoring System Resolution No. 53, Series of 2026</span><span class="doc-sub">Barangay Balanacan · Filed</span></td><td class="type">Barangay Resolution</td><td>Brgy. Balanacan</td><td class="date">Nov 17, 2026</td><td><span class="pill green">Completed / Filed</span></td><td><button class="more">⋯</button></td></tr>
+      </tbody>
+    </table>
+    <div class="bottom"><span>Showing 1–8 of 248 documents · Sample data for layout demonstration</span><div class="pages"><button>‹</button><button class="sel">1</button><button>2</button><button>3</button><button>…</button><button>31</button><button>›</button></div></div>
+  </section>
+  <section class="lower">
+    <div class="panel"><h3>Legislative Processing Overview</h3><p>Quick view of where registered documents currently stand.</p><div class="stage">
+      <div class="stage-item"><b>18</b><span>Initial Processing</span></div><div class="stage-item"><b>11</b><span>Legislative Proceedings</span></div><div class="stage-item"><b>5</b><span>Resolution Preparation</span></div><div class="stage-item"><b>2</b><span>Provincial Review*</span></div>
+    </div><div class="notice">* Provincial review is tracked only for documents requiring review under applicable rules.</div></div>
+    <div class="panel"><h3>Needs Attention</h3><p>Records that may require follow-up from the Secretariat.</p>
+      <div class="attention"><i class="dot"></i><div><b>Incomplete submissions</b><span>4 documents are missing supporting requirements</span></div></div>
+      <div class="attention"><i class="dot"></i><div><b>Pending committee reports</b><span>5 matters are awaiting committee action</span></div></div>
+      <div class="attention"><i class="dot"></i><div><b>For signature</b><span>3 prepared resolutions are awaiting signature</span></div></div>
+    </div>
+  </section>
+  <div class="notice">Prototype only. Figures, document titles, and statuses are illustrative; connect this interface to the legislative document register and database before production use.</div>
+</div>
+</main>
+</div>
+<script>
+const search=document.getElementById('search'), typeFilter=document.getElementById('typeFilter'), statusFilter=document.getElementById('statusFilter');
+let activeTab='all';
+function applyFilters(){
+ let shown=0; const q=search.value.toLowerCase();
+ document.querySelectorAll('#rows tr').forEach(row=>{
+  const text=row.innerText.toLowerCase(), tabOK=activeTab==='all'||row.dataset.status===activeTab;
+  const typeOK=!typeFilter.value||row.dataset.type===typeFilter.value;
+  const statusOK=!statusFilter.value||row.innerText.includes(statusFilter.value);
+  const ok=tabOK&&typeOK&&statusOK&&text.includes(q);row.style.display=ok?'':'none';if(ok)shown++;
+ });
+ document.getElementById('count').textContent='Showing '+shown;
+}
+[search,typeFilter,statusFilter].forEach(el=>el.addEventListener('input',applyFilters));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');activeTab=btn.dataset.filter;applyFilters()}));
+</script>
+</body></html>

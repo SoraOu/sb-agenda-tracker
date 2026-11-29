@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SB Legislative Management System | Dashboard</title>
+<style>
+:root{--maroon:#741d32;--maroon-dark:#571526;--maroon-soft:#f7edf0;--bg:#f4f6f8;--surface:#fff;--text:#202832;--muted:#6e7985;--line:#e4e8ec;--green:#28734e;--green-bg:#eaf5ee;--blue:#315f8a;--blue-bg:#edf4fb;--amber:#936300;--amber-bg:#fff5dc;--red:#a43d42;--red-bg:#fbefef;--shadow:0 4px 16px rgba(25,35,45,.05);--radius:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 "Segoe UI",Arial,sans-serif;color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}
+.topbar{height:62px;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.2px}.seal{height:36px;width:36px;border:1px solid #ffffff85;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800}.brand small{display:block;font-weight:400;opacity:.8;font-size:11px}.top-right{display:flex;align-items:center;gap:18px;font-size:12px}.avatar{height:31px;width:31px;border-radius:50%;background:#ffffff25;display:grid;place-items:center;font-weight:700}
+.layout{display:flex;min-height:calc(100vh - 62px)}.sidebar{width:225px;background:#fff;border-right:1px solid var(--line);padding:18px 12px;flex-shrink:0}.side-label{font-size:10px;font-weight:700;color:#9aa3ad;letter-spacing:1px;padding:12px 12px 7px}.nav{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#46515d;text-decoration:none;margin:2px 0;font-size:13px}.nav .ico{width:18px;text-align:center;color:#7b8793}.nav.active{background:var(--maroon-soft);color:var(--maroon);font-weight:700}.nav.active .ico{color:var(--maroon)}
+.main{min-width:0;flex:1;padding:26px clamp(16px,3vw,38px) 40px;max-width:1700px;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}.eyebrow{font-size:11px;color:var(--muted);margin-bottom:4px}h1{font-size:24px;margin:0 0 4px;letter-spacing:-.4px}.subtitle{color:var(--muted);font-size:13px}.btn{border:1px solid var(--line);background:#fff;color:#36414c;padding:9px 13px;border-radius:8px;font-weight:600;font-size:12px;display:inline-flex;align-items:center;gap:7px}.btn:hover{background:#f8f9fa}.btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}.btn.primary:hover{background:var(--maroon-dark)}.btn.small{padding:6px 9px;font-size:11px}
+.date-pill{background:#fff;border:1px solid var(--line);padding:8px 11px;border-radius:8px;color:#596571;font-size:12px;white-space:nowrap}
+.welcome{background:linear-gradient(105deg,#6b1b30,#8c334b);border-radius:13px;color:#fff;padding:19px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px;box-shadow:var(--shadow)}.welcome h2{font-size:17px;margin:0 0 4px}.welcome p{font-size:12px;margin:0;color:#f3dfe5;max-width:650px}.welcome .btn{background:#fff;color:var(--maroon);border-color:#fff;white-space:nowrap}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:21px 0 10px}.section-title h2{font-size:14px;margin:0}.section-title span{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow);min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.stat-label{font-size:11px;color:var(--muted);font-weight:600}.stat-icon{height:31px;width:31px;border-radius:8px;background:var(--maroon-soft);color:var(--maroon);display:grid;place-items:center;font-size:16px}.stat-value{font-size:26px;font-weight:750;letter-spacing:-.7px;line-height:1.1}.stat-foot{font-size:10px;color:var(--muted);margin-top:7px}.trend{color:var(--green);font-weight:700}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.9fr);gap:15px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;min-width:0}.card-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.card-head h3{font-size:13px;margin:0}.card-head p{font-size:11px;color:var(--muted);margin:3px 0 0}.card-body{padding:14px 16px}
+.session-feature{border:1px solid #ead8de;border-radius:10px;background:#fcf8f9;padding:14px;margin-bottom:12px}.session-feature-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.session-feature h4{margin:0 0 4px;font-size:14px}.session-feature p{margin:0;color:var(--muted);font-size:11px}.pill{font-size:10px;font-weight:700;border-radius:20px;padding:4px 8px;white-space:nowrap;background:var(--amber-bg);color:var(--amber)}.pill.green{background:var(--green-bg);color:var(--green)}.pill.blue{background:var(--blue-bg);color:var(--blue)}.session-details{display:flex;gap:17px;flex-wrap:wrap;margin-top:11px;color:#66727e;font-size:10px}.session-actions{display:flex;gap:7px;margin-top:12px}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:11px}th{text-align:left;color:#8a949e;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.45px;background:#fbfcfd;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:11px 12px;border-bottom:1px solid #edf0f2;vertical-align:middle}tr:last-child td{border-bottom:0}.doc-title{font-weight:650;color:#34404b;max-width:300px}.doc-sub{font-size:10px;color:#89939e;margin-top:3px}.status{font-size:10px;border-radius:5px;padding:4px 7px;white-space:nowrap;background:var(--blue-bg);color:var(--blue);font-weight:650}.status.amber{background:var(--amber-bg);color:var(--amber)}.status.green{background:var(--green-bg);color:var(--green)}.status.red{background:var(--red-bg);color:var(--red)}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:9px;text-decoration:none;color:var(--text);background:#fff;transition:.15s}.quick:hover{border-color:#d8b9c3;background:#fdf9fa}.quick-icon{height:32px;width:32px;border-radius:8px;background:var(--maroon-soft);color:var(--maroon);display:grid;place-items:center;font-size:15px;flex-shrink:0}.quick strong{font-size:11px;display:block}.quick small{font-size:10px;color:var(--muted);display:block;margin-top:2px}
+.attention-list{display:flex;flex-direction:column}.attention{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #edf0f2}.attention:last-child{border-bottom:0;padding-bottom:0}.attention:first-child{padding-top:0}.attention-icon{height:28px;width:28px;border-radius:8px;background:var(--amber-bg);color:var(--amber);display:grid;place-items:center;flex-shrink:0}.attention-icon.red{background:var(--red-bg);color:var(--red)}.attention strong{display:block;font-size:11px}.attention small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.attention a{color:var(--maroon);font-size:10px;text-decoration:none;font-weight:700;display:inline-block;margin-top:5px}
+.pipeline{display:flex;align-items:stretch;gap:5px}.pipe-step{flex:1;min-width:0;background:#f6f7f8;border-radius:7px;padding:10px 8px;text-align:center;position:relative}.pipe-step:not(:last-child):after{content:"›";position:absolute;right:-5px;top:13px;color:#a2abb4;font-weight:700;z-index:1}.pipe-step b{font-size:17px;display:block}.pipe-step span{font-size:9px;color:var(--muted);display:block;margin-top:3px}.pipe-step.active{background:var(--maroon-soft);color:var(--maroon)}.pipe-step.active span{color:#8b5968}
+.activity{display:flex;flex-direction:column}.activity-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f2}.activity-row:last-child{border:0;padding-bottom:0}.activity-dot{width:8px;height:8px;border-radius:50%;background:#a66a7b;margin:5px 2px 0;flex-shrink:0}.activity-text{font-size:11px;color:#48545f}.activity-text b{color:#28343f}.activity-time{font-size:10px;color:#929ba4;margin-top:3px}
+.footer-note{font-size:10px;color:#8a949e;margin-top:17px;text-align:right}
+.toast{position:fixed;right:20px;bottom:20px;background:#26343f;color:#fff;padding:11px 15px;border-radius:8px;font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;z-index:20}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}.sidebar{width:195px}}
+@media(max-width:720px){.sidebar{display:none}.main{padding:18px 12px 28px}.page-head{flex-direction:column}.welcome{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:12px}.stat-value{font-size:23px}.grid-main{gap:12px}.quick-grid{grid-template-columns:1fr 1fr}.top-right span:first-child{display:none}.pipeline{flex-wrap:wrap}.pipe-step{flex:1 1 28%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="seal">SB</div><div>SANGGUNIANG BAYAN<small>Municipality of Mogpog · Marinduque</small></div></div>
+ <div class="top-right"><span>Legislative Management System</span><span>● Notifications</span><div class="avatar">SB</div><strong>SB Secretariat</strong></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="side-label">MAIN MENU</div>
+ <a class="nav active" href="#"><span class="ico">▦</span>Dashboard</a>
+ <a class="nav" href="#"><span class="ico">▤</span>Legislations</a>
+ <a class="nav" href="#"><span class="ico">▧</span>Barangay Documents</a>
+ <a class="nav" href="#"><span class="ico">✓</span>Signed Resolutions</a>
+ <a class="nav" href="#"><span class="ico">▣</span>Municipal Ordinances</a>
+ <a class="nav" href="#"><span class="ico">▤</span>Sessions &amp; Agendas</a>
+ <a class="nav" href="#"><span class="ico">♧</span>Committees</a>
+ <a class="nav" href="#"><span class="ico">▥</span>Reports</a>
+ <div class="side-label">SYSTEM</div>
+ <a class="nav" href="#"><span class="ico">⚙</span>Settings</a>
+ <a class="nav" href="#"><span class="ico">◷</span>Audit Trail</a>
+</aside>
+<main class="main">
+ <div class="page-head">
+  <div><div class="eyebrow">LEGISLATIVE MANAGEMENT SYSTEM</div><h1>Dashboard</h1><div class="subtitle">Overview of legislative records, session activities, and pending actions.</div></div>
+  <div class="date-pill">▦ &nbsp; Sunday, November 29, 2026</div>
+ </div>
+ <section class="welcome">
+  <div><h2>Good day, SB Secretariat</h2><p>Here is the current legislative activity overview for the Municipality of Mogpog. Review pending matters and upcoming session tasks below.</p></div>
+  <button class="btn" onclick="toast('Opening the session agenda manager in the full application.')">＋ Create New Session</button>
+ </section>
+
+ <div class="section-title"><h2>Legislative Overview</h2><span>Illustrative dashboard figures</span></div>
+ <section class="stats">
+  <div class="stat"><div class="stat-top"><span class="stat-label">Total Legislations Received</span><span class="stat-icon">▤</span></div><div class="stat-value">248</div><div class="stat-foot"><span class="trend">↑ 12</span> received this month</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Barangay Documents</span><span class="stat-icon">▧</span></div><div class="stat-value">136</div><div class="stat-foot">Records received from barangays</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Signed Resolutions</span><span class="stat-icon">✓</span></div><div class="stat-value">87</div><div class="stat-foot">Prepared, approved, or signed</div></div>
+  <div class="stat"><div class="stat-top"><span class="stat-label">Municipal Ordinances</span><span class="stat-icon">▣</span></div><div class="stat-value">25</div><div class="stat-foot">Tracked through applicable review</div></div>
+ </section>
+
+ <div class="grid-main" style="margin-top:16px">
+  <div>
+   <section class="card">
+    <div class="card-head"><div><h3>Session Overview</h3><p>Upcoming and recently conducted sessions</p></div><button class="btn small" onclick="toast('Opening session list.')">View All Sessions →</button></div>
+    <div class="card-body">
+     <div class="session-feature">
+      <div class="session-feature-top"><div><h4>45th Regular Session</h4><p>Session No. 45 · 2026</p></div><span class="pill">Draft Agenda</span></div>
+      <div class="session-details"><span>▦ November 13, 2026</span><span>◷ 9:00 AM</span><span>⌖ SB Session Hall, 2nd Floor</span></div>
+      <div class="session-actions"><button class="btn primary small" onclick="toast('Opening Agenda Manager.')">Manage Agenda</button><button class="btn small" onclick="toast('Opening session details.')">View Session</button></div>
+     </div>
+     <div class="table-wrap"><table><thead><tr><th>Session</th><th>Date</th><th>Agenda Status</th><th>Action</th></tr></thead><tbody>
+      <tr><td><div class="doc-title">44th Regular Session</div><div class="doc-sub">Session No. 44</div></td><td>Nov. 6, 2026</td><td><span class="status green">Approved</span></td><td><a href="#" onclick="toast('Opening session record.');return false" style="color:var(--maroon);font-weight:700;text-decoration:none">View</a></td></tr>
+      <tr><td><div class="doc-title">43rd Regular Session</div><div class="doc-sub">Session No. 43</div></td><td>Oct. 30, 2026</td><td><span class="status green">Published</span></td><td><a href="#" onclick="toast('Opening session record.');return false" style="color:var(--maroon);font-weight:700;text-decoration:none">View</a></td></tr>
+     </tbody></table></div>
+    </div>
+   </section>
+
+   <section class="card" style="margin-top:15px">
+    <div class="card-head"><div><h3>Legislative Workflow</h3><p>Snapshot of records by current processing stage</p></div><button class="btn small" onclick="toast('Opening legislative register.')">Open Register →</button></div>
+    <div class="card-body">
+     <div class="pipeline">
+      <div class="pipe-step"><b>32</b><span>Received / Initial Processing</span></div><div class="pipe-step"><b>18</b><span>For Agenda / Reading</span></div><div class="pipe-step active"><b>14</b><span>For Committee Action</span></div><div class="pipe-step"><b>9</b><span>For SB Decision</span></div><div class="pipe-step"><b>7</b><span>For Resolution Prep.</span></div>
+     </div>
+     <div style="font-size:10px;color:var(--muted);margin-top:10px">Counts are examples for the interface mockup. In the live system, each count should be calculated from current record statuses.</div>
+    </div>
+   </section>
+
+   <section class="card" style="margin-top:15px">
+    <div class="card-head"><div><h3>Recently Updated Records</h3><p>Latest activity across legislative registers</p></div><button class="btn small" onclick="toast('Opening all records.')">View All →</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Document / Matter</th><th>Register</th><th>Last Updated</th><th>Status</th></tr></thead><tbody>
+     <tr><td><div class="doc-title">Barangay Resolution No. 06-2026</div><div class="doc-sub">Anapog-Sibucao · Request for 15 toilet bowls</div></td><td>Barangay Documents</td><td>Nov. 27, 2026</td><td><span class="status amber">For Follow-Up</span></td></tr>
+     <tr><td><div class="doc-title">TODA Minimum Standards Ordinance</div><div class="doc-sub">Proposed Municipal Ordinance</div></td><td>Legislations</td><td>Nov. 26, 2026</td><td><span class="status">For Committee Action</span></td></tr>
+     <tr><td><div class="doc-title">Committee Report – Infrastructure</div><div class="doc-sub">Canal rehabilitation · Market Site</div></td><td>Committee Reports</td><td>Nov. 25, 2026</td><td><span class="status green">Submitted</span></td></tr>
+    </tbody></table></div>
+   </section>
+  </div>
+
+  <div>
+   <section class="card">
+    <div class="card-head"><div><h3>Quick Actions</h3><p>Common Secretariat tasks</p></div></div>
+    <div class="card-body"><div class="quick-grid">
+     <a class="quick" href="#" onclick="toast('Opening new legislation form.');return false"><span class="quick-icon">＋</span><span><strong>Receive Document</strong><small>Register incoming matter</small></span></a>
+     <a class="quick" href="#" onclick="toast('Opening barangay document form.');return false"><span class="quick-icon">▧</span><span><strong>Barangay Document</strong><small>Record barangay submission</small></span></a>
+     <a class="quick" href="#" onclick="toast('Opening session creation form.');return false"><span class="quick-icon">▦</span><span><strong>Create Session</strong><small>Set up a new session</small></span></a>
+     <a class="quick" href="#" onclick="toast('Opening agenda manager.');return false"><span class="quick-icon">☷</span><span><strong>Manage Agenda</strong><small>Arrange order of business</small></span></a>
+     <a class="quick" href="#" onclick="toast('Opening resolution preparation.');return false"><span class="quick-icon">✎</span><span><strong>Prepare Resolution</strong><small>Start approved action</small></span></a>
+     <a class="quick" href="#" onclick="toast('Opening reports.');return false"><span class="quick-icon">▥</span><span><strong>Generate Report</strong><small>View legislative summaries</small></span></a>
+    </div></div>
+   </section>
+
+   <section class="card" style="margin-top:15px">
+    <div class="card-head"><div><h3>Needs Attention</h3><p>Items requiring follow-up or action</p></div><span class="pill">5 Items</span></div>
+    <div class="card-body"><div class="attention-list">
+     <div class="attention"><div class="attention-icon red">!</div><div><strong>Incomplete Submission</strong><small>2 records are missing supporting documents.</small><a href="#" onclick="toast('Filtering incomplete submissions.');return false">Review records →</a></div></div>
+     <div class="attention"><div class="attention-icon">◷</div><div><strong>Pending Committee Reports</strong><small>2 matters are awaiting committee updates.</small><a href="#" onclick="toast('Opening pending committee matters.');return false">View pending matters →</a></div></div>
+     <div class="attention"><div class="attention-icon">↗</div><div><strong>For Provincial Submission</strong><small>1 ordinance record may require transmittal / review.</small><a href="#" onclick="toast('Opening ordinance review tracker.');return false">Check ordinance tracker →</a></div></div>
+    </div></div>
+   </section>
+
+   <section class="card" style="margin-top:15px">
+    <div class="card-head"><div><h3>Recent Activity</h3><p>Latest actions recorded in the system</p></div></div>
+    <div class="card-body"><div class="activity">
+     <div class="activity-row"><span class="activity-dot"></span><div><div class="activity-text"><b>Barangay Resolution No. 06-2026</b> was updated.</div><div class="activity-time">Today · 10:42 AM</div></div></div>
+     <div class="activity-row"><span class="activity-dot"></span><div><div class="activity-text"><b>45th Regular Session</b> agenda draft was modified.</div><div class="activity-time">Yesterday · 3:18 PM</div></div></div>
+     <div class="activity-row"><span class="activity-dot"></span><div><div class="activity-text"><b>Committee Report</b> was marked as submitted.</div><div class="activity-time">Nov. 27 · 1:06 PM</div></div></div>
+     <div class="activity-row"><span class="activity-dot"></span><div><div class="activity-text"><b>New document</b> was added to Legislations.</div><div class="activity-time">Nov. 26 · 9:25 AM</div></div></div>
+    </div></div>
+   </section>
+  </div>
+ </div>
+ <div class="footer-note">SB Legislative Management System · Dashboard mockup · Sample data for layout demonstration</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>el.classList.remove('show'),2400)}
+</script>
+</body>
+</html>

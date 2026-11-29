@@ -3,7 +3,7 @@
 document.body.insertAdjacentHTML("beforeend",`<div class="dr" id="dr">
 <div class="dh"><b id="mt" style="font-size:17px;font-weight:600">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
 <h3 class="fs">Document</h3><div><label for="ft">Title / subject</label><textarea id="ft" rows="2"></textarea><small class="er" id="fte" hidden>Enter a title before saving.</small></div>
-<div><label>Type of document</label><select id="fy"></select></div>
+<div><label>Type of document</label><select id="fy" onchange="oth()"></select><input id="fo" placeholder="Specify other document type" hidden style="margin-top:6px"></div>
 <div><label id="lfa">From</label><input id="fa"></div>
 <div><label>Status</label><select id="fst"></select></div>
 <div><label for="ffl">File link</label><input id="ffl" type="url" placeholder="https://… (Drive, OneDrive, etc.)"></div>
@@ -35,10 +35,8 @@ const TYG=[["1. Legislative Documents",["Proposed Ordinance","Proposed Resolutio
 ["7. Administrative and Case Documents",["Administrative Complaint","Answer or Counter-Affidavit","Motion or Manifestation","Notice of Hearing","Summons or Subpoena","Evidence or Supporting Documents"]],
 ["8. Other Documents",["Endorsement for Appropriate Action","Application","Certification","Clearance","Manifestation of Support","Other Supporting Documents"]]];
 const TY=TYG.flatMap(g=>g[1]);
-const BT=TYG.find(g=>/^4\./.test(g[0]))[1],isB=r=>BT.includes(r.type),sc=()=>PAGE=="barangay";
+const BT=TYG.find(g=>/^4\./.test(g[0]))[1],isB=r=>BT.includes(r.type),sc=()=>PAGE=="barangay",CT=TYG.find(g=>/^2\./.test(g[0]))[1],isC=r=>CT.includes(r.type),isInd=r=>!isB(r)&&!isC(r),PF=r=>PAGE=="barangay"?isB(r):PAGE=="correspondence"?isC(r):isInd(r),regOf=r=>isB(r)?"barangay":isC(r)?"correspondence":"legislative";
 const FINAL=["Received. No Follow-Up Needed","Approved","Disapproved","Repealed","Implemented / Released","Completed / Filed","Tabled"],APPR=["Approved","Implemented / Released"];
-// Which documents each register page lists.
-const inPage=r=>PAGE=="barangay"?isB(r):PAGE=="municipal"?(/Ordinance/.test(r.type)&&!isB(r)):PAGE=="signed"?(APPR.includes(r.status)&&/Resolution/.test(r.type)):!isB(r);
 const LEG={"1st Read (Session)":"1st Reading (Session)","2nd Read (Session)":"2nd Reading / Deliberated","2nd Read / Deliberated":"2nd Reading / Deliberated","Deliberated":"2nd Reading / Deliberated","Pending / For Revision":"Pending","Revised":"For Revision","Pending Approval":"For Approval","Implemented":"Implemented / Released","Released":"Implemented / Released","Table Out":"Tabled","Deferred / Tabled / Suspended":"Deferred","Filed / First Reading":"Received","Referred to Committee":"Pending","Under Committee Review":"Pending","Committee Report Ready":"For Approval","Second Reading / Debate":"2nd Reading / Deliberated","Third & Final Reading":"2nd Reading / Deliberated","Transmitted to Mayor":"For Approval","Approved / Enacted":"Approved","Vetoed / Deferred":"Deferred"};
 const norm=r=>{if(LEG[r.status])r.status=LEG[r.status];return r};
 const cms=r=>r.committees&&r.committees.length?r.committees:(r.committee?String(r.committee).split(/\s*;\s*/).filter(Boolean):[]);
@@ -51,7 +49,7 @@ const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec
 const fmtDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?MO[+m[2]-1]+"-"+(+m[3])+"-"+m[1]:(v||"")};
 const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"filed",d:-1};
-
+if(!HOME){const c0=new URLSearchParams(location.search).get("cm");if(c0)F.cm=c0}
 try{data=JSON.parse(localStorage.getItem("sbtracker")||"[]");data.forEach(norm)}catch(e){}
 const persist=()=>{if(local)try{localStorage.setItem("sbtracker",JSON.stringify(data))}catch(e){}};
 const opt=(s,a)=>s.innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join("");
@@ -95,7 +93,18 @@ function setCm(v){F.cm=v;render()}
 function openCm(m){location.href="legislative.html?cm="+encodeURIComponent(m)}
 const alH=(X,a,cl,tip)=>`<span class="al" tabindex="0" role="button" aria-label="${esc(a+". "+tip)}" onclick="this.classList.toggle('open')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();this.classList.toggle('open')}" onblur="this.classList.remove('open')"><span class="pill ${cl}">${a}</span>${X.tags.length?`<small class="at">${X.tags.join(" + ")}</small>`:""}<span class="tip" role="tooltip">${X.why.length?X.why.map(w=>`<div>${esc(w)}</div>`).join(""):esc(a)}</span></span>`;
 const brh=(l,d,off)=>d===null?"":`<div class="br l${off?0:lvl(d)}" title="${l}: ${d} days"><span>${l}</span><i style="--w:${Math.min(100,Math.round(d/45*100))}%"></i><b>${d}d</b></div>`;
-function render(){persist();syncSB();const base=HOME?data:data.filter(r=>inPage(r)),c=f=>base.filter(f).length;
+// Dashboard sections: register summary, attention, overall status, latest records.
+function dashx(){const G=[["Legislative Documents",data.filter(isInd),"legislative"],["Correspondence & Communication",data.filter(isC),"correspondence"],["Barangay Documents",data.filter(isB),"barangay"]],odc=l=>l.filter(r=>al(r)==AL.od).length;
+const is=k=>ISS&&ISS.filter(x=>x.kind==k),IR=[["Signed Resolutions",is("resolution"),x=>["For Signature","Signed"].includes(x.release_status)],["Municipal Ordinances",is("ordinance"),x=>["For Submission to SP","Under SP Review","Returned by SP"].includes(x.sp_review_status)]];
+$("x1").innerHTML=G.map(([n,l])=>`<tr><td>${esc(n)}</td><td><b>${l.length}</b></td><td>${l.filter(r=>!isFinal(r)).length}</td><td>${l.filter(isFinal).length}</td><td>${odc(l)}</td></tr>`).join("")+IR.map(([n,l,f])=>{const p=l?l.filter(f).length:"\u2013";return `<tr><td>${n}</td><td><b>${l?l.length:"\u2013"}</b></td><td>${p}</td><td>${l?l.length-p:"\u2013"}</td><td>\u2013</td></tr>`}).join("");
+const A=[["Overdue legislative documents","More than 30 days in pipeline or since the last meeting",odc(G[0][1]),"legislative.html?od=1"],["Overdue correspondence","Pending response or action",odc(G[1][1]),"correspondence.html?od=1"],["Overdue barangay documents","Requires follow-up or next action",odc(G[2][1]),"barangay.html?od=1"],["Missing file link","Active records with no file link",data.filter(r=>!isFinal(r)&&!r.fileLink).length,"legislative.html"]];
+$("x2n").textContent=A.reduce((s,a)=>s+a[2],0)+" flagged";
+$("x2").innerHTML=A.map(a=>`<a class="na" href="${a[3]}"><span class="nt">${esc(a[0])}</span><span class="nm">${esc(a[1])}</span><span class="nd">${a[2]}</span></a>`).join("");
+const SG=[["Received / Intake",["Received"]],["For Follow-Up",["For Follow-Up"]],["Session / Deliberation",["1st Reading (Session)","2nd Reading / Deliberated"]],["Committee / Pending Action",["Pending","For Revision","For Approval"]],["Deferred / Tabled / Suspended",["Deferred","Tabled","Suspended"]]];SG.push(["Completed / Final",ST.filter(s=>!SG.some(g=>g[1].includes(s)))]);
+$("x3").innerHTML=SG.map(([n,s])=>{const c=G.map(g=>g[1].filter(r=>s.includes(r.status)).length);return `<tr><td>${esc(n)}</td>${c.map(v=>`<td class="${v?"":"z"}">${v}</td>`).join("")}<td><b>${c.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("");
+const L=data.map(r=>({r,a:al(r),w:Math.max(dp(r)??0,dls(r)??0)})).filter(o=>o.a==AL.od||o.a==AL.na).sort((x,y)=>y.w-x.w).slice(0,10);
+$("x4").innerHTML=L.map(({r,a,w})=>`<tr><td>${esc(r.no)||"\u2013"}</td><td>${esc(r.title)}</td><td>${regOf(r)[0].toUpperCase()+regOf(r).slice(1)}</td><td>${esc(r.status)}</td><td>${w}</td><td><span class="pill ${alCls(a)}">${a}</span></td></tr>`).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
+function render(){persist();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
 $("kpis").innerHTML=[["Total Agenda Received",base.length],["Received",c(r=>r.status=="Received")],["1st Reading",c(r=>r.status=="1st Reading (Session)")],["2nd Reading",c(r=>r.status=="2nd Reading / Deliberated")],["Pending",c(r=>r.status=="Pending")],["Approved",c(r=>r.status=="Approved")],["Overdue (pipeline or meeting >30 days)",c(r=>al(r)==AL.od),"w"]].map(k=>`<div class="kpi ${k[2]||""}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
 const CS=["Received","1st Reading (Session)","2nd Reading / Deliberated","Pending","Approved"];
 const CMS=[...CM,...[...new Set(data.flatMap(r=>cms(r)))].filter(m=>!CM.includes(m))];
@@ -106,9 +115,9 @@ const tyRow=t=>{const l=data.filter(r=>r.type==t);return `<tr><td>${esc(t)}</td>
 $("tyb").innerHTML=TYG.map(g=>`<tr class="gh"><td colspan="7">${esc(g[0])}</td></tr>`+g[1].map(tyRow).join("")).join("")+(TYX.length?`<tr class="gh"><td colspan="7">Other / previous types</td></tr>`+TYX.map(tyRow).join(""):"");
 const hot=data.map(r=>({r,w:al(r)==AL.od?Math.max(dp(r)??0,dls(r)??0):-1})).filter(o=>o.w>=0).sort((x,y)=>y.w-x.w);
 $("nc").textContent=hot.length+" overdue";
-$("na").innerHTML=hot.length?hot.slice(0,8).map(({r})=>{const w=alx(r).why[0]||"";return `<a class="na" href="${isB(r)?"barangay":"legislative"}.html?od=1"><span class="nt">${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</span><span class="nm">${esc(r.status)}, ${esc(cms(r)[0]||"No committee")}</span><span class="nd">${esc(w.replace(/^Overdue \u2013 /,""))}</span></a>`}).join("")+(hot.length>8?`<p class="mo">${hot.length-8} more overdue. Open a register and use Overdue only.</p>`:""):`<p class="empty">No overdue agenda. Everything is on track or finished.</p>`;
-return}
-const dS=data.filter(r=>inPage(r)),dd=dS.filter(r=>!F.cm||cms(r).includes(F.cm)),cd=f=>dd.filter(f).length;
+$("na").innerHTML=hot.length?hot.slice(0,8).map(({r})=>{const w=alx(r).why[0]||"";return `<a class="na" href="${regOf(r)}.html?od=1"><span class="nt">${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</span><span class="nm">${esc(r.status)}, ${esc(cms(r)[0]||"No committee")}</span><span class="nd">${esc(w.replace(/^Overdue \u2013 /,""))}</span></a>`}).join("")+(hot.length>8?`<p class="mo">${hot.length-8} more overdue. Open a register and use Overdue only.</p>`:""):`<p class="empty">No overdue agenda. Everything is on track or finished.</p>`;
+dashx();return}
+const dS=data.filter(PF),dd=dS.filter(r=>!F.cm||cms(r).includes(F.cm)),cd=f=>dd.filter(f).length;
 const od=s=>cd(r=>r.status==s&&al(r)==AL.od);
 const GR=[["Intake",["Received","For Follow-Up"]],["Session",["1st Reading (Session)","2nd Reading / Deliberated"]],["Committee",["Pending","For Revision","For Approval"]],["On hold",["Deferred","Suspended"]]];GR.push(["Closed",ST.filter(s=>!GR.some(g=>g[1].includes(s)))]);
 const chip=s=>{const n=cd(r=>r.status==s),o=od(s);return `<button type="button" class="pl ${F.st==s?"on":""}" aria-pressed="${F.st==s}" onclick='setF("st",${jq(s)})'><span>${esc(s)}</span><b>${n}</b>${o?`<em title="${o} overdue">\u2691 ${o}</em>`:""}</button>`};
@@ -116,7 +125,7 @@ $("cs").innerHTML=GR.map(g=>`<div class="gr${g[0]=="Closed"?" cl":""}"><h3>${g[0
 $("fcm").innerHTML='<option value="">All committees</option>'+CMS.map(m=>`<option ${m==F.cm?"selected":""}>${esc(m)}</option>`).join("");
 $("fod").checked=F.od;$("tbw").hidden=VW=="docket";$("dk").hidden=VW!="docket";$("vd").classList.toggle("on",VW=="docket");$("vt").classList.toggle("on",VW!="docket");
 const q=$("q").value.toLowerCase();
-const rows=dS.filter(r=>(!CATF.length||CATF.includes(catOf(r)))&&(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")).toLowerCase().includes(q)))
+const rows=dS.filter(r=>(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")).toLowerCase().includes(q)))
 .sort((x,y)=>{const a=val(x,sort.k),b=val(y,sort.k);return (a>b?1:a<b?-1:0)*sort.d});
 curRows=rows;for(const id of [...sel])if(!data.some(d=>d.id==id))sel.delete(id);
 $("bd").hidden=!sel.size;$("bd").textContent="Delete selected ("+sel.size+")";$("sa").checked=!!rows.length&&rows.every(r=>sel.has(r.id));
@@ -131,41 +140,43 @@ $("dk").innerHTML=rows.length?rows.map(r=>{const X=alx(r),a=X.a,cl=alCls(a),tip=
 return `<article class="dk ${cl?"k"+cl:""}"><input type="checkbox" aria-label="Select" ${sel.has(r.id)?"checked":""} onchange="selOne(${r.id},this.checked)"><div class="dm"><h3>${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</h3>${[["Committee",cms(r).map(x=>esc(x)).join("; ")],["From",esc(r.author)],["Type",esc(r.type)]].map(([k,v])=>`<p><span class="lb">${k}:</span> ${v||"–"}</p>`).join("")}<p><span class="lb">Received:</span> ${esc(fmtDate(r.filed))||"–"}${r.mayor?`<span class="gap"></span><span class="lb">Approved:</span> ${esc(fmtDate(r.mayor))}`:""}</p><p><span class="lb">Meetings:</span> ${esc(ss)||"–"}</p><p><span class="lb">Committee Report No.:</span> ${repI(r)||"–"}</p><p><span class="lb">Remarks:</span> <b>${esc(r.remarks)||"–"}</b></p></div><div class="ds"><select aria-label="Status" onchange="setStatus(${r.id},this.value)">${(r.status&&!ST.includes(r.status)?[r.status,...ST]:ST).map(x=>`<option ${x==r.status?"selected":""}>${esc(x)}</option>`).join("")}</select>${brh("In pipeline",dp(r),dls(r)===null)}${brh("Since meeting",dls(r))}${alH(X,a,cl,tip)}<div class="ac"><button onclick="openForm(${r.id})">Edit</button><button class="d" onclick="del(${r.id})">Delete</button></div></div></article>`}).join(""):`<p class="empty">No agenda items match these filters.</p>`}
 function setStatus(id,s){const r=data.find(x=>x.id==id);if(!r)return;const was=r.status;r.status=s;r.stageDate=today();
 if(APPR.includes(s)){if(!r.mayor)r.mayor=today()}else if(APPR.includes(was))r.mayor="";
-render();sync(r).then(ok=>{if(!ok)load()})}
+audit("Status Changed",r.no||"",r.title+" → "+s);render();sync(r).then(ok=>{if(!ok)load()})}
 function selOne(id,on){on?sel.add(id):sel.delete(id);render()}
 function selAll(on){curRows.forEach(r=>on?sel.add(r.id):sel.delete(r.id));render()}
 async function delSel(){const n=sel.size;if(!n||!await ask("Delete "+n+" selected agenda item"+(n>1?"s":"")+"? This cannot be undone."))return;
-const ids=[...sel],rs=data.filter(x=>sel.has(x.id));data=data.filter(x=>!sel.has(x.id));sel.clear();render();toast("Deleted");if(!col)return;
+const ids=[...sel],rs=data.filter(x=>sel.has(x.id));rs.forEach(r=>audit("Deleted",r.no||"",r.title));data=data.filter(x=>!sel.has(x.id));sel.clear();render();toast("Deleted");if(!col)return;
 SB.from("measures").delete().in("id",ids).select().then(async({data:d,error})=>{
 if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load();return}
 if(d.length<ids.length)load();
 const gone=new Set(d.map(x=>x.id));
 for(const r of rs)if(gone.has(r.id)){if(r.reportFile)await SB.storage.from("reports").remove([r.reportFile.id]);await wipeFiles(r.id)}})}
-async function del(id){if(!await ask("Delete this agenda item? This cannot be undone."))return;const r=data.find(x=>x.id==id);if(!r)return;
+async function del(id){if(!await ask("Delete this agenda item? This cannot be undone."))return;const r=data.find(x=>x.id==id);if(!r)return;audit("Deleted",r.no||"",r.title);
 data=data.filter(x=>x.id!=id);render();toast("Deleted");if(!col)return;
 SB.from("measures").delete().eq("id",id).select().then(async({data:d,error})=>{
 if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load();return}
 if(r.reportFile)await SB.storage.from("reports").remove([r.reportFile.id]);
 await wipeFiles(id)})}
 const M={ft:"title",fy:"type",fa:"author",fst:"status",fd:"filed",ftr:"timeReceived",ffl:"fileLink",fm:"mayor",fk:"remarks"};
-function fillTypes(bg){$("fy").innerHTML=TYG.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(x=>`<option>${esc(x)}</option>`).join("")}</optgroup>`).join("")}
-function openForm(id){editId=id||null;const r=id?data.find(x=>x.id==id):{filed:today(),type:sc()?BT[0]:TY[0],status:ST[0],committee:CM[0]};if(id&&!r)return;
-fillTypes();$("fte").hidden=true;$("mt").textContent=id?"Edit agenda":"Add agenda";if(r.type&&![...$("fy").options].some(o=>o.value==r.type))$("fy").add(new Option(r.type));if(r.status&&![...$("fst").options].some(o=>o.value==r.status))$("fst").add(new Option(r.status));for(const k in M)$(k).value=r[M[k]]||"";sess=(r.sessions||[]).slice();drawSess();coms=cms(r).length?cms(r).slice():[CM[0]];drawCom();reps=repList(r).map(x=>({no:x.no,link:x.link}));if(!reps.length)reps=[{no:"",link:""}];drawRep();$("fup").hidden=!AS;$("ff").value="";$("fcur").textContent=r.reportFile?"Current file: "+r.reportFile.name:"";$("dr").classList.add("on");$("dr").scrollTop=0}
+function fillTypes(bg){$("fy").innerHTML=TYG.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(x=>`<option>${esc(x)}</option>`).join("")}</optgroup>`).join("")+"<option>Other: Specify</option>"}
+function openForm(id){editId=id||null;const r=id?data.find(x=>x.id==id):{filed:today(),type:PAGE=="barangay"?BT[0]:PAGE=="correspondence"?CT[0]:TY[0],status:ST[0],committee:CM[0]};if(id&&!r)return;
+fillTypes();$("fte").hidden=true;$("mt").textContent=id?"Edit agenda":"Add agenda";if(r.type&&![...$("fy").options].some(o=>o.value==r.type))$("fy").add(new Option(r.type));if(r.status&&![...$("fst").options].some(o=>o.value==r.status))$("fst").add(new Option(r.status));for(const k in M)$(k).value=r[M[k]]||"";$("fo").value="";oth();sess=(r.sessions||[]).slice();drawSess();coms=cms(r).length?cms(r).slice():[CM[0]];drawCom();reps=repList(r).map(x=>({no:x.no,link:x.link}));if(!reps.length)reps=[{no:"",link:""}];drawRep();$("fup").hidden=!AS;$("ff").value="";$("fcur").textContent=r.reportFile?"Current file: "+r.reportFile.name:"";$("dr").classList.add("on");$("dr").scrollTop=0}
+function oth(){$("fo").hidden=$("fy").value!="Other: Specify"}
 function closeForm(){$("dr").classList.remove("on")}
 let saving=false;
 async function save(){if(saving)return;if(!$("ft").value.trim()){$("fte").hidden=false;$("ft").focus();return}
+if($("fy").value=="Other: Specify"&&!$("fo").value.trim()){alert("Specify the other document type.");$("fo").focus();return}
 saving=true;try{
 const isNew=!editId,r=isNew?{id:Date.now(),stageDate:today()}:data.find(x=>x.id==editId);
 if(!r){alert("This item no longer exists.");closeForm();return}
 const old=r.status,prev=r.reportFile;let up=null;
-for(const k in M)r[M[k]]=$(k).value.trim();
+for(const k in M)r[M[k]]=$(k).value.trim();if(r.type=="Other: Specify")r.type="Other: "+$("fo").value.trim();
 r.sessions=sess.filter(Boolean).sort();r.committees=[...new Set(coms)];r.committee=r.committees.join("; ");delete r.target;
 r.reports=reps.map(x=>({no:(x.no||"").trim(),link:(x.link||"").trim()})).filter(x=>x.no||x.link);r.report=r.reports.length?r.reports[0].no:"";r.reportLink=r.reports.length?r.reports[0].link:"";
 const fl=$("ff").files[0];
 if(fl&&AS){try{const u=await AS.upload(fl,r.id);up={id:u.id,name:fl.name};r.reportFile=up}catch(e){alert("File upload failed: "+((e&&e.message)||"not permitted"))}}
 if(old!==r.status)r.stageDate=today();
 if(isNew)data.unshift(r);
-const ok=await sync(r);closeForm();render();if(ok)toast("Saved");
+const ch=renum();const ok=await sync(r);if(ok)for(const x of ch)if(x!==r)await sync(x);audit(isNew?"Created":"Updated",r.no||"",r.title);closeForm();render();if(ok)toast("Saved");
 if(ok){if(up&&prev&&prev.id!==up.id&&SB)SB.storage.from("reports").remove([prev.id])}
 else{if(up&&SB)SB.storage.from("reports").remove([up.id]);load()}
 }finally{saving=false}}
@@ -180,21 +191,14 @@ function addRep(){reps.push({no:"",link:""});drawRep()}
 function drawSess(){$("ss").innerHTML=sess.map((d,i)=>`<div style="display:flex;gap:6px"><input type="date" value="${esc(d)}" onchange="sess[${i}]=this.value"><button type="button" class="ghost" onclick="sess.splice(${i},1);drawSess()">✕</button></div>`).join("")||'<small style="color:var(--mut)">No meeting dates yet</small>'}
 function addSess(){sess.push(today());drawSess()}
 function werr(e){toast("Could not save: "+((e&&e.message)||"you do not have permission to edit."),1)}
-// Filter by sidebar (Category, Committee, Status), search and Sort By. Shared by every page.
-const CATL=[["Legislative Documents",0],["Correspondence and Communications",1],["Barangay Documents",3],["Budget and Financial Docs.",2],["Legal Documents",4],["Reports and Plans",5],["Admin. and Case Docs.",6],["Other Documents",7]];
-let CATF=[];const catOf=r=>(TYG.find(g=>g[1].includes(r.type))||[""])[0];
-$("sbcats").innerHTML=CATL.map(c=>`<label class="ck"><input type="checkbox" value="${esc(TYG[c[1]][0])}"> ${esc(c[0])}</label>`).join("");
-$("sbc").innerHTML='<option value="">Select Committee</option>'+CM.map(m=>`<option>${esc(m)}</option>`).join("");
-$("sbs").innerHTML='<option value="">Select Status</option>'+ST.map(s=>`<option>${esc(s)}</option>`).join("");
-if(!HOME){const P=new URLSearchParams(location.search);F.cm=P.get("cm")||"";F.st=P.get("st")||"";CATF=P.getAll("cat");if(P.get("q"))$("q").value=P.get("q");const sp=P.get("sort");if(sp){const[k,d]=sp.split(":");sort={k,d:+d||1}}}
-function syncSB(){$("sbc").value=F.cm;$("sbs").value=F.st;document.querySelectorAll("#sbcats input").forEach(i=>i.checked=CATF.includes(i.value));const v=sort.k+":"+sort.d;if([...$("tso").options].some(o=>o.value==v))$("tso").value=v}
-function applyF(){const cats=[...document.querySelectorAll("#sbcats input:checked")].map(i=>i.value),cm=$("sbc").value,st=$("sbs").value;
-if(HOME){const p=new URLSearchParams();cats.forEach(c=>p.append("cat",c));if(cm)p.set("cm",cm);if(st)p.set("st",st);location.href=(cats.length&&cats.every(c=>c==TYG[3][0])?"barangay":"legislative")+".html?"+p;return}
-CATF=cats;F.cm=cm;F.st=st;render()}
-$("q").addEventListener(HOME?"keydown":"input",e=>{if(!HOME)return render();if(e.key==="Enter"&&e.target.value.trim())location.href="legislative.html?q="+encodeURIComponent(e.target.value.trim())});
-$("tso").onchange=function(){HOME?location.href="legislative.html?sort="+encodeURIComponent(this.value):srtSel(this.value)};
 const CFG=typeof SB_CONFIG!=="undefined"?SB_CONFIG:null;
 const SB=CFG&&CFG.url&&CFG.key&&!/YOUR-/.test(CFG.url+CFG.key)&&typeof supabase!=="undefined"?supabase.createClient(CFG.url,CFG.key):null;
+// Audit Trail entry (fire-and-forget; never blocks saving).
+const audit=(a,ref,d)=>{if(!SB||!col)return;(async()=>{try{const{data:{session}}=await SB.auth.getSession();await SB.from("sb_audit_log").insert({user_email:session&&session.user?session.user.email:"",action:a,record_ref:ref||"",details:d||""})}catch(e){}})()};
+// Indorsement reference numbers: MONTH YEAR-001, ordered by date + time received. Only blank or already-automatic numbers are touched; other numbers are left as entered.
+const AUTO=/^[A-Z]{3} \d{4}-\d{3}$/,MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function renum(){const n={},ch=[];data.filter(r=>isInd(r)&&/^\d{4}-\d{2}-\d{2}$/.test(r.filed||"")&&(!r.no||AUTO.test(r.no))).sort((a,b)=>(a.filed+(a.timeReceived||"00:00")).localeCompare(b.filed+(b.timeReceived||"00:00"))||a.id-b.id).forEach(r=>{const k=MON[+r.filed.slice(5,7)-1]+" "+r.filed.slice(0,4);n[k]=(n[k]||0)+1;const v=k+"-"+String(n[k]).padStart(3,"0");if(r.no!==v){r.no=v;ch.push(r)}});return ch}
+let ISS=null;async function loadIss(){try{const{data:d,error}=await SB.from("sb_issuances").select("kind,release_status,sp_review_status");ISS=error?null:d}catch(e){}render()}
 const toRow=r=>({id:r.id,no:r.no||"",title:r.title,type:r.type||"",author:r.author||"",status:r.status,committee:r.committee||"",filed:r.filed||null,stage_date:r.stageDate||null,mayor:r.mayor||null,report:r.report||null,report_link:r.reportLink||null,reports:r.reports||[],file_link:r.fileLink||null,time_received:r.timeReceived||null,report_file:r.reportFile||null,remarks:r.remarks||null,sessions:r.sessions||[],updated_at:new Date().toISOString()});
 const fromRow=x=>norm({id:x.id,no:x.no,title:x.title,type:x.type,author:x.author,status:x.status,committee:x.committee,filed:x.filed||"",stageDate:x.stage_date||"",mayor:x.mayor||"",report:x.report||"",reportLink:x.report_link||"",reports:x.reports||[],fileLink:x.file_link||"",timeReceived:(x.time_received||"").slice(0,5),reportFile:x.report_file,remarks:x.remarks||"",sessions:x.sessions||[]});
 function sync(r){if(!col)return Promise.resolve(true);return SB.from("measures").upsert(toRow(r)).then(({error})=>{if(error){werr(error);return false}return true})}
@@ -205,7 +209,7 @@ function showLogin(){$("lg").classList.add("on")}
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(error){alert(error.message);return}$("lg").classList.remove("on");boot()}
 async function boot(){col=true;local=false;document.body.classList.remove("lock");$("so").hidden=false;
 AS={upload:async(f,id)=>{const p=id+"/"+Date.now()+"_"+f.name.replace(/[^\w.\-]/g,"_");const{error}=await SB.storage.from("reports").upload(p,f);if(error)throw error;return{id:p}}};
-await load();
+await load();if(HOME)loadIss();
 try{const l=JSON.parse(localStorage.getItem("sbtracker")||"[]");if(l.length&&!data.length&&confirm("Import "+l.length+" entries saved in this browser to the cloud?")){const{error}=await SB.from("measures").upsert(l.map(x=>toRow(norm({...x,reportFile:null}))));if(error)werr(error);else await load()}}catch(e){}
 if(!boot.sub){boot.sub=1;SB.channel("measures-live").on("postgres_changes",{event:"*",schema:"public",table:"measures"},load).subscribe()}}
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeForm();closeTP()}});
