@@ -8,10 +8,11 @@
 <body data-page="home">
 <script src="shell.js"></script>
 <main>
+<section class="hero"><h2>Good day, SB Secretariat</h2><p>Here is the current legislative activity overview for the Municipality of Mogpog. Review pending matters and upcoming session tasks below.</p></section>
 <div id="v-dash">
 <div class="kpis" id="kpis"></div>
 <div class="pg on two" style="margin-top:18px">
-<div class="card"><h2>Status summary</h2><div class="tw"><table class="ct"><thead id="sh"></thead><tbody id="ss1"></tbody></table></div></div>
+<div class="card"><h2>Status summary</h2><div class="tw" style="max-height:520px;overflow:auto"><table class="ct"><thead id="sh"></thead><tbody id="ss1"></tbody></table></div><p class="hl" style="margin:8px 0 0">Statuses with no records are hidden.</p></div>
 <div class="card"><h2>Needs attention <span id="nc"></span></h2><div id="na" style="max-height:420px;overflow:auto"></div></div>
 </div>
 </div>
@@ -20,8 +21,8 @@
 <div class="card"><h2>Documents needing attention <span id="x2n"></span></h2><div class="pipe" id="x2" style="grid-template-columns:1fr 1fr"></div></div></div>
 <div class="pg on two mg one"><div class="card"><h2>Overall document status</h2><div class="tw"><table class="ct"><thead><tr><th style="text-align:left">Status group</th><th>Legislative</th><th>Correspondence</th><th>Barangay</th><th>Total</th></tr></thead><tbody id="x3"></tbody></table></div></div>
 <div class="card"><h2>Latest records requiring attention</h2><div class="tw" style="max-height:340px;overflow:auto"><table class="cr"><thead><tr><th>Ref. no.</th><th>Title</th><th>Register</th><th>Status</th><th>Days</th><th>Alert</th></tr></thead><tbody id="x4"></tbody></table></div></div></div>
-<div class="pg on two mg one"><div class="card"><h2>Committee workload</h2><div class="tw" style="max-height:620px;overflow:auto"><table class="ct"><thead><tr><th style="text-align:left">Committee</th><th>Received</th><th>1st Reading</th><th>2nd Reading</th><th>Pending</th><th>Approved</th></tr></thead><tbody id="cc"></tbody></table></div></div>
-<div class="card"><h2>Types of documents</h2><div class="tw" style="max-height:620px;overflow:auto"><table class="ct"><thead><tr><th style="text-align:left">Type of document</th><th>Total</th><th>Received</th><th>1st Reading</th><th>2nd Reading</th><th>Pending</th><th>Approved</th></tr></thead><tbody id="tyb"></tbody></table></div></div></div>
+<div class="pg on two mg one"><div class="card"><h2>Committee workload</h2><div class="tw" style="max-height:620px;overflow:auto"><table class="ct"><thead><tr><th style="text-align:left">Committee</th><th title="1. Receipt and Initial Processing">Receipt</th><th title="2. Legislative Proceedings">Proceedings</th><th title="3. Action and Decision">Action</th><th title="4. Compliance and Completion">Compliance</th></tr></thead><tbody id="cc"></tbody></table></div></div>
+<div class="card"><h2>Types of documents</h2><div class="tw" style="max-height:620px;overflow:auto"><table class="ct"><thead><tr><th style="text-align:left">Type of document</th><th>Total</th><th title="1. Receipt and Initial Processing">Receipt</th><th title="2. Legislative Proceedings">Proceedings</th><th title="3. Action and Decision">Action</th><th title="4. Compliance and Completion">Compliance</th></tr></thead><tbody id="tyb"></tbody></table></div></div></div>
 </div>
 </main>
 <script src="app.js"></script>

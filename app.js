@@ -1,20 +1,25 @@
 // Shared app logic: data, Supabase sync, alerts, rendering, forms. Used by every page.
 // Add/Edit, Customize and Sign-in drawers are shared by every page.
-document.body.insertAdjacentHTML("beforeend",`<div class="dr" id="dr">
+document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="mt">
 <div class="dh"><b id="mt" style="font-size:17px;font-weight:600">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
-<h3 class="fs">Document</h3><div><label for="ft">Title / subject</label><textarea id="ft" rows="2"></textarea><small class="er" id="fte" hidden>Enter a title before saving.</small></div>
+<div class="mb">
+<div class="stw"><label>Status</label><input type="hidden" id="fst"><button type="button" id="stb" class="stb" onclick="togSP()" aria-haspopup="listbox" aria-expanded="false"></button><div id="stp" class="stp" hidden></div></div>
+<section><h3 class="fs">Document</h3>
 <div><label>Document classification</label><div class="rd" id="cls"></div></div>
 <div><label>Type of document</label><select id="fy" onchange="oth()"></select><input id="fo" placeholder="Specify other document type" hidden style="margin-top:6px"><p class="hl" id="thn"></p></div>
+<div><label for="ft">Title / subject</label><textarea id="ft" rows="3"></textarea><small class="er" id="fte" hidden>Enter a title before saving.</small></div>
 <div><label id="lfa">From</label><input id="fa"></div>
-<div><label>Status</label><select id="fst"></select></div>
 <div><label for="ffl">File link</label><input id="ffl" type="url" placeholder="https://… (Drive, OneDrive, etc.)"></div>
-<h3 class="fs">Routing</h3><div><label>Committee(s)</label><div id="cl" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addCom()" style="margin-top:6px">+ Add committee</button></div>
+</section>
+<section><h3 class="fs">Routing</h3><div><label>Committee(s)</label><div id="cl" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addCom()" style="margin-top:6px">+ Add committee</button></div>
 <h3 class="fs">Dates</h3><div class="g2"><div><label>Date received</label><input type="date" id="fd"><label for="ftr" style="margin-top:8px">Time received</label><input type="time" id="ftr"></div><div><label>Approval date</label><input type="date" id="fm"></div></div>
 <div><label>Meeting Dates</label><div id="ss" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addSess()" style="margin-top:6px">+ Add meeting date</button></div>
-<h3 class="fs">Committee report</h3><div id="rl" style="display:grid;gap:8px"></div><button type="button" class="ghost" onclick="addRep()" style="margin-top:6px">+ Add Comm. Report</button>
-<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:12px;color:var(--mut);margin-top:4px"></div></div>
-<h3 class="fs">Notes</h3><div><label>Remarks / next steps</label><textarea id="fk" rows="3"></textarea></div>
-<div style="background:var(--pri2);border-radius:8px;padding:10px;font-size:13px">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div>
+</section>
+<section><h3 class="fs">Committee report</h3><div id="rl" style="display:grid;gap:8px"></div><button type="button" class="ghost" onclick="addRep()" style="margin-top:6px">+ Add Comm. Report</button>
+<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:12px;color:var(--mut);margin-top:4px"></div></div></section>
+<section><h3 class="fs">Notes</h3><div><label for="fk">Remarks / next steps</label><textarea id="fk" rows="3"></textarea></div>
+<div style="background:var(--pri2);border-radius:8px;padding:10px;font-size:13px">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div></section>
+</div>
 <div class="sb"><button class="pri" onclick="save()">Save</button><button class="ghost" onclick="closeForm()">Cancel</button></div>
 </div>
 <div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
@@ -26,7 +31,20 @@ document.body.insertAdjacentHTML("beforeend",`<div class="dr" id="dr">
 <div id="ts" class="ts" role="status" aria-live="polite"></div><dialog id="cf"><p id="cfm"></p><div class="cfb"><button class="ghost" id="cfn">Cancel</button><button class="pri dg" id="cfy">Delete</button></div></dialog>`);
 let tt;function toast(m,bad){const t=$("ts");t.textContent=m;t.className="ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>t.className="ts",3500)}
 function ask(m,ok){return new Promise(res=>{const d=$("cf");$("cfm").textContent=m;$("cfy").textContent=ok||"Delete";const f=v=>{d.close();res(v)};$("cfy").onclick=()=>f(true);$("cfn").onclick=()=>f(false);d.oncancel=e=>{e.preventDefault();f(false)};d.showModal()})}
-const ST=["Received","Received. No Follow-Up Needed","For Follow-Up","1st Reading (Session)","2nd Reading / Deliberated","Pending","For Revision","For Approval","Approved","Deferred","Tabled","Suspended","Disapproved","Implemented / Released","Repealed","Completed / Filed"];
+const GN=["1. Receipt and Initial Processing","2. Legislative Proceedings","3. Action and Decision","4. Compliance and Completion"];
+// Status hierarchy. A string is a status; {s,h,k} is a status with a sub-flow headed h.
+const TREE=[["Receipt and Initial Processing",["Received","Received – No Follow-Up Needed","For Follow-Up","Awaiting Supporting Documents","Incomplete Submission","Pending Verification","Returned to Originating Office","Withdrawn by Originating Office"]],
+["Legislative Proceedings",["For 1st Reading","1st Reading (Session)","For 2nd Reading","2nd Reading / Deliberated","For Further Discussion","Pending Deliberation","For Final Reading","Final Reading (Session)","For Voting"]],
+["Action and Decision",["Pending","For Revision","Revised / Resubmitted","For Approval",
+ {s:"Approved",h:"Preparation of Resolution and Signing",k:["For Preparation of Resolution","Resolution Prepared","For Signature",
+  {s:"Signed",h:"Provincial Review of Municipal Ordinances",k:["For Submission to SP","Submitted to SP","Under SP Review","Returned by SP","For Compliance with SP Recommendations","Compliance Submitted to SP","Approved by SP","Disapproved by SP"]},
+  "For Release / Transmittal","Implemented / Released"]},
+ "Adopted","Disapproved","Deferred","Tabled","Suspended","Vetoed","Overridden","Returned for Reconsideration"]],
+["Compliance and Completion",["For Publication / Posting","For Compliance","Compliance Submitted","Completed / Filed","Archived","Repealed","Superseded by New Issuance"]]];
+const ST=[],GOF={},KIDS={};
+function walkT(items,g,d,path){items.forEach(it=>{const s=typeof it=="string"?it:it.s;ST.push(s);GOF[s]={g,d,path};if(typeof it!="string"){KIDS[s]={h:it.h,items:it.k.map(x=>typeof x=="string"?x:x.s)};walkT(it.k,g,d+1,[...path,s])}})}
+TREE.forEach((t,g)=>walkT(t[1],g,0,[]));
+const descT=s=>KIDS[s]?KIDS[s].items.flatMap(x=>[x,...descT(x)]):[];
 const CM=["En Banc","Finance, Budget and Appropriations","Housing and Land Use","Barangay Affairs & Boundary Disputes","Good Government, Public Ethics and Accountability","Rules, Resolutions and Ordinances","Health, Sanitation and Nutrition","Transportation","Infrastructure and Public Works","Peace and Order, Security and Human Rights","Education, Culture and Arts","Agriculture, Trade and Industry","Cooperatives","Ways and Means","Women, Family and Social Services","Youth and Sports Development","Environmental Protection and Natural Resources","Tourism","Local Economic Enterprises (Waterworks, Market, Slaughterhouse & Cemetery)","Project Monitoring & Oversight","Games and Amusement","Communication and Information Technology","Disaster Preparedness and Resiliency","MTFRB"];
 const TYG=[["1. Legislative Documents",["Proposed Ordinance","Proposed Resolution","Appropriation Ordinance","Supplemental Appropriation Ordinance","Committee Report","Legislative Proposal"]],
 ["2. Correspondence and Communications",["Letter","Request Letter","Endorsement Letter","Invitation","Memorandum","Notice","Complaint or Petition"]],
@@ -38,8 +56,18 @@ const TYG=[["1. Legislative Documents",["Proposed Ordinance","Proposed Resolutio
 ["8. Other Documents",["Endorsement for Appropriate Action","Application","Certification","Clearance","Manifestation of Support","Other Supporting Documents"]]];
 const TY=TYG.flatMap(g=>g[1]);
 const BT=TYG.find(g=>/^4\./.test(g[0]))[1],isB=r=>BT.includes(r.type),sc=()=>PAGE=="barangay",CT=TYG.find(g=>/^2\./.test(g[0]))[1],isC=r=>CT.includes(r.type),isInd=r=>!isB(r)&&!isC(r),PF=r=>PAGE=="barangay"?isB(r):PAGE=="correspondence"?isC(r):isInd(r),regOf=r=>isB(r)?"barangay":isC(r)?"correspondence":"legislative";
-const FINAL=["Received. No Follow-Up Needed","Approved","Disapproved","Repealed","Implemented / Released","Completed / Filed","Tabled"],APPR=["Approved","Implemented / Released"];
-const LEG={"1st Read (Session)":"1st Reading (Session)","2nd Read (Session)":"2nd Reading / Deliberated","2nd Read / Deliberated":"2nd Reading / Deliberated","Deliberated":"2nd Reading / Deliberated","Pending / For Revision":"Pending","Revised":"For Revision","Pending Approval":"For Approval","Implemented":"Implemented / Released","Released":"Implemented / Released","Table Out":"Tabled","Deferred / Tabled / Suspended":"Deferred","Filed / First Reading":"Received","Referred to Committee":"Pending","Under Committee Review":"Pending","Committee Report Ready":"For Approval","Second Reading / Debate":"2nd Reading / Deliberated","Third & Final Reading":"2nd Reading / Deliberated","Transmitted to Mayor":"For Approval","Approved / Enacted":"Approved","Vetoed / Deferred":"Deferred"};
+// Clock rules. FINAL = no clock. POSTSET = approved and still being processed: the pipeline clock stops at approval and the
+// post-approval clock (days since approval) runs until the record reaches a FINAL status.
+const FINAL=["Received – No Follow-Up Needed","Withdrawn by Originating Office","Returned to Originating Office","Disapproved","Tabled","Vetoed","Disapproved by SP","Implemented / Released","Completed / Filed","Archived","Repealed","Superseded by New Issuance"];
+const APPRFAM=["Approved",...descT("Approved")],APPR=[...APPRFAM,"Adopted","Overridden"];
+const POSTSET=[...APPR,"For Publication / Posting","For Compliance","Compliance Submitted"].filter(s=>!FINAL.includes(s));
+// Approvals dated before this day count as complete (no post-approval clock), so old Approved records do not all turn overdue at once.
+const POST_FROM="2026-11-29";
+const SPSET=KIDS["Signed"].items,PREPSET=["For Preparation of Resolution","Resolution Prepared"];
+// Types that go through Provincial (SP) review. Edit this list if your office routes other types to the SP.
+const SPT=["Proposed Ordinance","Appropriation Ordinance","Supplemental Appropriation Ordinance","Annual Budget","Supplemental Budget"];
+const canUse=(s,t)=>SPSET.includes(s)?SPT.includes(t):PREPSET.includes(s)?/Resolution/.test(t||""):true;
+const LEG={"Received. No Follow-Up Needed":"Received – No Follow-Up Needed","1st Read (Session)":"1st Reading (Session)","2nd Read (Session)":"2nd Reading / Deliberated","2nd Read / Deliberated":"2nd Reading / Deliberated","Deliberated":"2nd Reading / Deliberated","Pending / For Revision":"Pending","Revised":"For Revision","Pending Approval":"For Approval","Implemented":"Implemented / Released","Released":"Implemented / Released","Table Out":"Tabled","Deferred / Tabled / Suspended":"Deferred","Filed / First Reading":"Received","Referred to Committee":"Pending","Under Committee Review":"Pending","Committee Report Ready":"For Approval","Second Reading / Debate":"2nd Reading / Deliberated","Third & Final Reading":"2nd Reading / Deliberated","Transmitted to Mayor":"For Approval","Approved / Enacted":"Approved","Vetoed / Deferred":"Deferred"};
 const norm=r=>{if(LEG[r.status])r.status=LEG[r.status];return r};
 const cms=r=>r.committees&&r.committees.length?r.committees:(r.committee?String(r.committee).split(/\s*;\s*/).filter(Boolean):[]);
 const $=id=>document.getElementById(id);
@@ -50,16 +78,21 @@ const today=()=>iso(new Date());
 const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?MO[+m[2]-1]+"-"+(+m[3])+"-"+m[1]:(v||"")};
 const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"filed",d:-1};
+let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",g:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"filed",d:-1};
 if(!HOME){const c0=new URLSearchParams(location.search).get("cm");if(c0)F.cm=c0}
 try{data=JSON.parse(localStorage.getItem("sbtracker")||"[]");data.forEach(norm)}catch(e){}
 const persist=()=>{if(local)try{localStorage.setItem("sbtracker",JSON.stringify(data))}catch(e){}};
 const opt=(s,a)=>s.innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join("");
-$("fy").innerHTML=TYG.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(x=>`<option>${esc(x)}</option>`).join("")}</optgroup>`).join("");opt($("fst"),ST);
+$("fy").innerHTML=TYG.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(x=>`<option>${esc(x)}</option>`).join("")}</optgroup>`).join("");
 // Days in Pipeline = calendar days since the ORIGINAL Received date. Status changes never reset it.
 // Finalized documents stop counting on their end date (approval date, else the date the final status was set).
-const isFinal=r=>FINAL.includes(r.status);
-const dp=r=>{if(!r.filed)return null;const end=isFinal(r)?(r.mayor||r.stageDate||today()):today();return Math.max(0,diff(r.filed,end))};
+const apd=r=>r.mayor||r.stageDate||"";
+const isFinal=r=>FINAL.includes(r.status)||(POSTSET.includes(r.status)&&apd(r)<POST_FROM);
+const isPost=r=>POSTSET.includes(r.status)&&!isFinal(r);
+const legDone=r=>FINAL.includes(r.status)||POSTSET.includes(r.status);
+// Second clock: calendar days since approval, for approved records still being processed (signing, SP review, release, compliance).
+const dpa=r=>isPost(r)?Math.max(0,diff(apd(r),today())):null;
+const dp=r=>{if(!r.filed)return null;const end=legDone(r)?(r.mayor||r.stageDate||today()):today();return Math.max(0,diff(r.filed,end))};
 // Days in Current Stage = separate monitoring metric (resets on every status change). Not used for alerts.
 const ds=r=>isFinal(r)?null:Math.max(0,diff(r.stageDate||r.filed||today(),today()));
 const AL={ok:"On Track",warn:"Approaching Deadline",od:"Overdue",done:"Completed",none:"No Received Date",na:"No Action Taken"};
@@ -74,6 +107,7 @@ const LN=[AL.ok,AL.warn,AL.od];
 // Finalized statuses are excluded from active monitoring (Completed, no alert).
 // Agendas with a blank Meeting field (no valid session date) are "No Action Taken": no alert, Overdue never applies.
 function alx(r){if(isFinal(r))return{a:AL.done,why:[],tags:[]};
+if(isPost(r)){const p=dpa(r),l=lvl(p);return{a:LN[l],why:[LN[l]+" \u2013 Post-approval: "+p+" days since approval."],tags:["Post-approval"]}}
 const d=dp(r),s=dls(r);if(d===null&&s===null)return{a:AL.none,why:[],tags:[]};
 if(s===null)return{a:AL.na,why:["No meeting recorded, so no action has been taken yet. Overdue does not apply."],tags:[]};
 const C=[["Pipeline",d,d+" days since original receipt"],["Meeting",s,s+" days since the most recent meeting"]].filter(x=>x[1]!==null).map(x=>({n:x[0],l:lvl(x[1]),t:x[2]}));
@@ -83,27 +117,33 @@ rest.forEach(x=>why.push(LN[x.l]+" \u2013 "+x.n+": "+x.t+"."));
 return{a:LN[m],why,tags:hit.map(x=>x.n)}}
 const al=r=>alx(r).a;
 const alCls=a=>a==AL.od?"o":a==AL.warn?"t":a==AL.ok?"":"n";
-const cols=[["title","Title"],["type","Type"],["author","From"],["committee","Committee"],["status","Status"],["filed","Received"],["","Meetings"],["mayor","Approved"],["","Committee Report"],["dp","In pipeline (days)"],["ls","Since meeting (days)"],["al","Alert"]];
+const cols=[["title","Title"],["type","Type"],["author","From"],["committee","Committee"],["status","Status"],["filed","Received"],["","Meetings"],["mayor","Approved"],["","Committee Report"],["dp","In pipeline (days)"],["ls","Since meeting (days)"],["pa","Since approval (days)"],["al","Alert"]];
 if($("th"))$("th").innerHTML='<th><input type="checkbox" id="sa" onchange="selAll(this.checked)"></th>'+cols.map(c=>`<th onclick="${c[0]?`srt('${c[0]}')`:""}">${c[1]}</th>`).join("");
-const val=(r,k)=>k=="dp"?(dp(r)??-1):k=="ls"?(dls(r)??-1):k=="ds"?(ds(r)??-1):k=="al"?al(r):(r[k]||"");
+const val=(r,k)=>k=="dp"?(dp(r)??-1):k=="ls"?(dls(r)??-1):k=="pa"?(dpa(r)??-1):k=="ds"?(ds(r)??-1):k=="al"?al(r):(r[k]||"");
 let VW="docket";try{VW=localStorage.getItem("sbview")||"docket"}catch(e){}
 function setV(v){VW=v;try{localStorage.setItem("sbview",v)}catch(e){}render()}
 function srtSel(v){const[k,d]=v.split(":");sort={k,d:+d};render()}
 function srt(k){sort=sort.k==k?{k,d:-sort.d}:{k,d:1};render()}
 function setF(t,v){F[t]=F[t]==v?"":v;render()}
+function setG(g){F.g=F.g===g?"":g;F.st="";render()}
+function clearF(){F.g="";F.st="";render()}
 function setCm(v){F.cm=v;render()}
 function openCm(m){location.href="legislative.html?cm="+encodeURIComponent(m)}
 const alH=(X,a,cl,tip)=>`<span class="al" tabindex="0" role="button" aria-label="${esc(a+". "+tip)}" onclick="this.classList.toggle('open')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();this.classList.toggle('open')}" onblur="this.classList.remove('open')"><span class="pill ${cl}">${a}</span>${X.tags.length?`<small class="at">${X.tags.join(" + ")}</small>`:""}<span class="tip" role="tooltip">${X.why.length?X.why.map(w=>`<div>${esc(w)}</div>`).join(""):esc(a)}</span></span>`;
 const brh=(l,d,off)=>d===null?"":`<div class="br l${off?0:lvl(d)}" title="${l}: ${d} days"><span>${l}</span><i style="--w:${Math.min(100,Math.round(d/45*100))}%"></i><b>${d}d</b></div>`;
 // Preview layout: KPI strip, status summary, needs-attention list. Shared by Home and the three registers.
 const CLSK=r=>isC(r)?"c":isB(r)?"b":(TYG[7][1].includes(r.type)||/^Other:/.test(r.type||""))?"o":"l";
-function dash(L,all){const od=L.filter(r=>al(r)==AL.od),na=L.filter(r=>al(r)==AL.na),w=r=>Math.max(dp(r)??0,dls(r)??0);
-$("kpis").innerHTML=[["Total documents",L.length],["Active",L.filter(r=>!isFinal(r)).length],["Approved",L.filter(r=>r.status=="Approved").length],["Overdue",od.length],["No action taken",na.length]].map(k=>`<div class="kpi"><b>${k[1]}</b>${k[0]}</div>`).join("");
+function dash(L,all){const od=L.filter(r=>al(r)==AL.od),na=L.filter(r=>al(r)==AL.na),w=r=>isPost(r)?dpa(r):Math.max(dp(r)??0,dls(r)??0);
+$("kpis").innerHTML=[["Total documents",L.length],["Active",L.filter(r=>!isFinal(r)).length],["Approved",L.filter(r=>APPRFAM.includes(r.status)).length],["Overdue",od.length],["No action taken",na.length]].map(k=>`<div class="kpi"><b>${k[1]}</b>${k[0]}</div>`).join("");
 const cs=[["Legislative","l"],["Correspondence","c"],["Barangay","b"],["Others","o"]];
 $("sh").innerHTML="<tr><th style='text-align:left'>Status</th>"+(all?cs.map(c=>`<th>${c[0]}</th>`).join(""):"<th>Total</th><th>Overdue</th>")+"</tr>";
-$("ss1").innerHTML=ST.map(s=>`<tr><td style="text-align:left">${esc(s)}</td>${all?cs.map(c=>`<td>${L.filter(r=>r.status==s&&CLSK(r)==c[1]).length}</td>`).join(""):`<td>${L.filter(r=>r.status==s).length}</td><td>${L.filter(r=>r.status==s&&al(r)==AL.od).length}</td>`}</tr>`).join("");
+const cnt=f=>all?cs.map(c=>L.filter(r=>f(r)&&CLSK(r)==c[1]).length):[L.filter(f).length,L.filter(r=>f(r)&&al(r)==AL.od).length],cell=n=>`<td class="${n?"":"z"}">${n}</td>`;
+let sh="";TREE.forEach((t,g)=>{sh+=`<tr class="gh gn"><td>${esc(GN[g])}</td>${cnt(r=>GOF[r.status]&&GOF[r.status].g==g).map(cell).join("")}</tr>`;
+ST.filter(s=>GOF[s].g==g).forEach(s=>{const c=cnt(r=>r.status==s);if(!c.some(x=>x))return;sh+=`<tr><td style="text-align:left;padding-left:${8+GOF[s].d*16}px">${esc(s)}</td>${c.map(cell).join("")}</tr>`})});
+const oth=cnt(r=>!GOF[r.status]);if(oth.some(x=>x))sh+=`<tr class="gh gn"><td>Other / previous statuses</td>${oth.map(cell).join("")}</tr>`;
+$("ss1").innerHTML=sh;
 $("nc").textContent="("+od.length+" overdue)";
-$("na").innerHTML=od.slice().sort((x,y)=>w(y)-w(x)).map(r=>`<div style="padding:8px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="openForm(${r.id})"><b>${esc(r.title)}</b> <span class="fl o">Overdue</span><div class="hl">${r.no?esc(r.no)+" · ":""}${esc(r.status)} · ${dp(r)??0} days in pipeline${dls(r)!==null?" · last meeting "+dls(r)+" days ago":""}</div></div>`).join("")||"<p>Nothing overdue.</p>"}
+$("na").innerHTML=od.slice().sort((x,y)=>w(y)-w(x)).map(r=>`<div style="padding:8px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="openForm(${r.id})"><b>${esc(r.title)}</b> <span class="fl o">Overdue</span><div class="hl">${r.no?esc(r.no)+" · ":""}${esc(r.status)} · ${isPost(r)?dpa(r)+" days since approval (post-approval)":(dp(r)??0)+" days in pipeline"+(dls(r)!==null?" · last meeting "+dls(r)+" days ago":"")}</div></div>`).join("")||"<p>Nothing overdue.</p>"}
 // Dashboard sections: register summary, attention, overall status, latest records.
 function dashx(){const G=[["Legislative Documents",data.filter(isInd),"legislative"],["Correspondence & Communication",data.filter(isC),"correspondence"],["Barangay Documents",data.filter(isB),"barangay"]],odc=l=>l.filter(r=>al(r)==AL.od).length;
 const is=k=>ISS&&ISS.filter(x=>x.kind==k),IR=[["Signed Resolutions",is("resolution"),x=>["For Signature","Signed"].includes(x.release_status)],["Municipal Ordinances",is("ordinance"),x=>["For Submission to SP","Under SP Review","Returned by SP"].includes(x.sp_review_status)]];
@@ -111,41 +151,44 @@ $("x1").innerHTML=G.map(([n,l])=>`<tr><td>${esc(n)}</td><td><b>${l.length}</b></
 const A=[["Overdue legislative",odc(G[0][1]),"legislative.html?od=1"],["Overdue barangay",odc(G[2][1]),"barangay.html?od=1"],["Overdue correspondence",odc(G[1][1]),"correspondence.html?od=1"],["Missing file link",data.filter(r=>!isFinal(r)&&!r.fileLink).length,"legislative.html"]];
 $("x2n").textContent="("+A.reduce((s,a)=>s+a[1],0)+" flagged)";
 $("x2").innerHTML=A.map(a=>`<a class="kpi" href="${a[2]}" style="border:1px solid var(--bd);border-radius:8px;color:inherit;text-decoration:none"><b>${a[1]}</b>${esc(a[0])}</a>`).join("");
-const SG=[["Received / Intake",["Received"]],["For Follow-Up",["For Follow-Up"]],["Session / Deliberation",["1st Reading (Session)","2nd Reading / Deliberated"]],["Committee / Pending Action",["Pending","For Revision","For Approval"]],["Deferred / Tabled / Suspended",["Deferred","Tabled","Suspended"]]];SG.push(["Completed / Final",ST.filter(s=>!SG.some(g=>g[1].includes(s)))]);
+const SG=TREE.map((t,g)=>[GN[g].replace(/^\d+\.\s*/,""),ST.filter(s=>GOF[s].g==g)]);
 $("x3").innerHTML=SG.map(([n,s])=>{const c=G.map(g=>g[1].filter(r=>s.includes(r.status)).length);return `<tr><td>${esc(n)}</td>${c.map(v=>`<td class="${v?"":"z"}">${v}</td>`).join("")}<td><b>${c.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("");
 const RN={l:"Legislative",c:"Correspondence",b:"Barangay",o:"Others"};
-$("x4").innerHTML=data.filter(r=>[AL.od,AL.na].includes(al(r))).sort((x,y)=>(dp(y)??0)-(dp(x)??0)).map(r=>{const o=al(r)==AL.od;return `<tr onclick="openForm(${r.id})"><td class="ref">${esc(r.no)||"–"}</td><td>${esc(r.title)}</td><td>${RN[CLSK(r)]}</td><td>${esc(r.status)}</td><td>${dp(r)??"–"}</td><td><span class="fl ${o?"o":"n"}">${o?"Overdue":"No Action Taken"}</span></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
+$("x4").innerHTML=data.filter(r=>[AL.od,AL.na].includes(al(r))).sort((x,y)=>(isPost(y)?dpa(y):dp(y)??0)-(isPost(x)?dpa(x):dp(x)??0)).map(r=>{const o=al(r)==AL.od;return `<tr onclick="openForm(${r.id})"><td class="ref">${esc(r.no)||"–"}</td><td>${esc(r.title)}</td><td>${RN[CLSK(r)]}</td><td>${esc(r.status)}</td><td>${isPost(r)?dpa(r):dp(r)??"–"}</td><td><span class="fl ${o?"o":"n"}">${o?"Overdue":"No Action Taken"}</span></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
 function render(){persist();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
 dash(base,HOME);
-const CS=["Received","1st Reading (Session)","2nd Reading / Deliberated","Pending","Approved"];
+const CS=[0,1,2,3];
 const CMS=[...CM,...[...new Set(data.flatMap(r=>cms(r)))].filter(m=>!CM.includes(m))];
 if(HOME){
-$("cc").innerHTML=CMS.map(m=>{const l=data.filter(r=>cms(r).includes(m));return `<tr class="clk" title="Show agenda under this committee" onclick='openCm(${jq(m)})'><td>${esc(m)}</td>${CS.map(s=>{const n=l.filter(r=>r.status==s).length;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`}).join("");
+$("cc").innerHTML=CMS.map(m=>{const l=data.filter(r=>cms(r).includes(m));return `<tr class="clk" title="Show agenda under this committee" onclick='openCm(${jq(m)})'><td>${esc(m)}</td>${CS.map(s=>{const n=l.filter(r=>GOF[r.status]&&GOF[r.status].g==s).length;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`}).join("");
 const TYX=[...new Set(data.map(r=>r.type).filter(t=>t&&!TY.includes(t)))];
-const tyRow=t=>{const l=data.filter(r=>r.type==t);return `<tr><td>${esc(t)}</td><td><b>${l.length}</b></td>${CS.map(s=>{const n=l.filter(r=>r.status==s).length;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`};
-$("tyb").innerHTML=TYG.map((g,i)=>`<tr class="gh"><td colspan="7">${[0,2,4,5,6].includes(i)?"Indorsement – ":""}${esc(g[0].replace(/^\d+\.\s*/,""))}</td></tr>`+g[1].map(tyRow).join("")).join("")+(TYX.length?`<tr class="gh"><td colspan="7">Other / previous types</td></tr>`+TYX.map(tyRow).join(""):"");
+const tyRow=t=>{const l=data.filter(r=>r.type==t);return `<tr><td>${esc(t)}</td><td><b>${l.length}</b></td>${CS.map(s=>{const n=l.filter(r=>GOF[r.status]&&GOF[r.status].g==s).length;return `<td class="${n?"":"z"}">${n}</td>`}).join("")}</tr>`};
+$("tyb").innerHTML=TYG.map((g,i)=>`<tr class="gh"><td colspan="6">${[0,2,4,5,6].includes(i)?"Indorsement – ":""}${esc(g[0].replace(/^\d+\.\s*/,""))}</td></tr>`+g[1].map(tyRow).join("")).join("")+(TYX.length?`<tr class="gh"><td colspan="6">Other / previous types</td></tr>`+TYX.map(tyRow).join(""):"");
 dashx();return}
 const dS=data.filter(PF),dd=dS.filter(r=>!F.cm||cms(r).includes(F.cm)),cd=f=>dd.filter(f).length;
 const od=s=>cd(r=>r.status==s&&al(r)==AL.od);
-const GR=[["Intake",["Received","For Follow-Up"]],["Session",["1st Reading (Session)","2nd Reading / Deliberated"]],["Committee",["Pending","For Revision","For Approval"]],["On hold",["Deferred","Suspended"]]];GR.push(["Closed",ST.filter(s=>!GR.some(g=>g[1].includes(s)))]);
 const chip=s=>{const n=cd(r=>r.status==s),o=od(s);return `<button type="button" class="pl ${F.st==s?"on":""}" aria-pressed="${F.st==s}" onclick='setF("st",${jq(s)})'><span>${esc(s)}</span><b>${n}</b>${o?`<em title="${o} overdue">\u2691 ${o}</em>`:""}</button>`};
-$("cs").innerHTML=GR.map(g=>`<div class="gr${g[0]=="Closed"?" cl":""}"><h3>${g[0]}</h3><div class="gc">${g[1].map(chip).join("")}</div></div>`).join("");
+const gcnt=g=>cd(r=>GOF[r.status]&&GOF[r.status].g==g),god=g=>cd(r=>GOF[r.status]&&GOF[r.status].g==g&&al(r)==AL.od);
+const gchip=g=>{const n=gcnt(g),o=god(g);return `<button type="button" class="pl ${F.g===g?"on":""}" aria-pressed="${F.g===g}" onclick="setG(${g})"><span>${esc(GN[g].replace(/^\d+\.\s*/,""))}</span><b>${n}</b>${o?`<em title="${o} overdue">\u2691 ${o}</em>`:""}</button>`};
+$("cs").innerHTML=`<div class="gr"><h3>Stage</h3><div class="gc">${[0,1,2,3].map(gchip).join("")}</div></div>`+(F.g!==""?`<div class="gr"><h3>${esc(GN[F.g])}</h3><div class="gc">${ST.filter(s=>GOF[s].g==F.g&&cd(r=>r.status==s)>0).map(chip).join("")||'<span class="hl">No records in this stage.</span>'}</div></div>`:"");
 $("fcm").innerHTML='<option value="">All committees</option>'+CMS.map(m=>`<option ${m==F.cm?"selected":""}>${esc(m)}</option>`).join("");
 $("fod").checked=F.od;$("tbw").hidden=VW=="docket";$("dk").hidden=VW!="docket";$("vd").classList.toggle("on",VW=="docket");$("vt").classList.toggle("on",VW!="docket");
 const q=$("q").value.toLowerCase();
-const rows=dS.filter(r=>(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")).toLowerCase().includes(q)))
+const rows=dS.filter(r=>(F.g===""||(GOF[r.status]&&GOF[r.status].g===F.g))&&(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")).toLowerCase().includes(q)))
 .sort((x,y)=>{const a=val(x,sort.k),b=val(y,sort.k);return (a>b?1:a<b?-1:0)*sort.d});
 curRows=rows;for(const id of [...sel])if(!data.some(d=>d.id==id))sel.delete(id);
 $("bd").hidden=!sel.size;$("bd").textContent="Delete selected ("+sel.size+")";$("sa").checked=!!rows.length&&rows.every(r=>sel.has(r.id));
-$("chips").innerHTML=(F.st?`<span class="chip" onclick="setF('st','')">${esc(F.st)} ✕</span>`:"")+(F.cm?`<span class="chip" onclick="setCm('')">${esc(F.cm)} ✕</span>`:"");
+$("chips").innerHTML=(F.g!==""?`<span class="chip" onclick="setG(${F.g})">${esc(GN[F.g].replace(/^\d+\.\s*/,""))} ✕</span>`:"")+(F.st?`<span class="chip" onclick="setF('st','')">${esc(F.st)} ✕</span>`:"")+(F.cm?`<span class="chip" onclick="setCm('')">${esc(F.cm)} ✕</span>`:"");
 $("cnt").textContent=rows.length+" of "+dS.length+" shown";
 $("tb").innerHTML=rows.length?rows.map(r=>{const X=alx(r),a=X.a,cl=alCls(a),tip=X.why.length?X.why.join(" "):a;
 return `<tr><td style="white-space:nowrap"><div style="display:flex;align-items:center;gap:2px"><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="selOne(${r.id},this.checked)"><button onclick="openForm(${r.id})">Edit</button><button class="d" onclick="del(${r.id})">Delete</button></div></td><td class="t">${r.no?`<b>${esc(r.no)}</b> · `:""}${esc(r.title)}${r.remarks?`<br><small>${esc(r.remarks)}</small>`:""}</td><td>${esc(r.type)}</td><td>${esc(r.author)||"–"}</td><td>${cms(r).map(m=>`<div>${esc(m)}</div>`).join("")||"–"}</td>
-<td><select onchange="setStatus(${r.id},this.value)">${(r.status&&!ST.includes(r.status)?[r.status,...ST]:ST).map(s=>`<option ${s==r.status?"selected":""}>${esc(s)}</option>`).join("")}</select></td>
-<td style="white-space:nowrap">${fmtDate(r.filed)||"–"}</td><td>${(r.sessions||[]).map(d=>`<div style="white-space:nowrap">${esc(fmtDate(d))}</div>`).join("")||"–"}</td><td style="white-space:nowrap">${esc(fmtDate(r.mayor))||"–"}</td><td>${rep(r)}</td><td>${dp(r)??"–"}</td><td>${dls(r)??"–"}</td><td>${alH(X,a,cl,tip)}</td>
-</tr>`}).join(""):`<tr><td colspan="13" class="empty">No measures found.</td></tr>`;
+<td><select onchange="setStatus(${r.id},this.value)">${stOpts(r)}</select></td>
+<td style="white-space:nowrap">${fmtDate(r.filed)||"–"}</td><td>${(r.sessions||[]).map(d=>`<div style="white-space:nowrap">${esc(fmtDate(d))}</div>`).join("")||"–"}</td><td style="white-space:nowrap">${esc(fmtDate(r.mayor))||"–"}</td><td>${rep(r)}</td><td>${dp(r)??"–"}</td><td>${dls(r)??"–"}</td><td>${dpa(r)??"–"}</td><td>${alH(X,a,cl,tip)}</td>
+</tr>`}).join(""):`<tr><td colspan="14" class="empty">No measures found.</td></tr>`;
 $("dk").innerHTML=rows.length?rows.map(r=>{const X=alx(r),a=X.a,cl=alCls(a),tip=X.why.length?X.why.join(" "):a,ss=(r.sessions||[]).map(fmtDate).join(", ");
-return `<article class="dk ${cl?"k"+cl:""}"><input type="checkbox" aria-label="Select" ${sel.has(r.id)?"checked":""} onchange="selOne(${r.id},this.checked)"><div class="dm"><h3>${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</h3>${[["Committee",cms(r).map(x=>esc(x)).join("; ")],["From",esc(r.author)],["Type",esc(r.type)]].map(([k,v])=>`<p><span class="lb">${k}:</span> ${v||"–"}</p>`).join("")}<p><span class="lb">Received:</span> ${esc(fmtDate(r.filed))||"–"}${r.mayor?`<span class="gap"></span><span class="lb">Approved:</span> ${esc(fmtDate(r.mayor))}`:""}</p><p><span class="lb">Meetings:</span> ${esc(ss)||"–"}</p><p><span class="lb">Committee Report No.:</span> ${repI(r)||"–"}</p><p><span class="lb">Remarks:</span> <b>${esc(r.remarks)||"–"}</b></p></div><div class="ds"><select aria-label="Status" onchange="setStatus(${r.id},this.value)">${(r.status&&!ST.includes(r.status)?[r.status,...ST]:ST).map(x=>`<option ${x==r.status?"selected":""}>${esc(x)}</option>`).join("")}</select>${brh("In pipeline",dp(r),dls(r)===null)}${brh("Since meeting",dls(r))}${alH(X,a,cl,tip)}<div class="ac"><button onclick="openForm(${r.id})">Edit</button><button class="d" onclick="del(${r.id})">Delete</button></div></div></article>`}).join(""):`<p class="empty">No agenda items match these filters.</p>`}
+return `<article class="dk ${cl?"k"+cl:""}"><input type="checkbox" aria-label="Select" ${sel.has(r.id)?"checked":""} onchange="selOne(${r.id},this.checked)"><div class="dm"><h3>${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</h3>${[["Committee",cms(r).map(x=>esc(x)).join("; ")],["From",esc(r.author)],["Type",esc(r.type)]].map(([k,v])=>`<p><span class="lb">${k}:</span> ${v||"–"}</p>`).join("")}<p><span class="lb">Received:</span> ${esc(fmtDate(r.filed))||"–"}${r.mayor?`<span class="gap"></span><span class="lb">Approved:</span> ${esc(fmtDate(r.mayor))}`:""}</p><p><span class="lb">Meetings:</span> ${esc(ss)||"–"}</p><p><span class="lb">Committee Report No.:</span> ${repI(r)||"–"}</p><p><span class="lb">Remarks:</span> <b>${esc(r.remarks)||"–"}</b></p></div><div class="ds"><select aria-label="Status" onchange="setStatus(${r.id},this.value)">${stOpts(r)}</select>${brh("In pipeline",dp(r),dls(r)===null||isPost(r))}${isPost(r)?brh("Since approval",dpa(r)):brh("Since meeting",dls(r))}${alH(X,a,cl,tip)}<div class="ac"><button onclick="openForm(${r.id})">Edit</button><button class="d" onclick="del(${r.id})">Delete</button></div></div></article>`}).join(""):`<p class="empty">No agenda items match these filters.</p>`}
+function stOpts(r){const cur=r.status,t=r.type;let h=cur&&!GOF[cur]?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:"";
+TREE.forEach((tr,g)=>{const o=ST.filter(s=>GOF[s].g==g&&(s==cur||canUse(s,t)));if(o.length)h+=`<optgroup label="${esc(GN[g])}">${o.map(s=>`<option value="${esc(s)}"${s==cur?" selected":""}>${"\u00A0\u00A0".repeat(GOF[s].d)}${GOF[s].d?"\u203A ":""}${esc(s)}</option>`).join("")}</optgroup>`});return h}
 function setStatus(id,s){const r=data.find(x=>x.id==id);if(!r)return;const was=r.status;r.status=s;r.stageDate=today();
 if(APPR.includes(s)){if(!r.mayor)r.mayor=today()}else if(APPR.includes(was))r.mayor="";
 audit("Status Changed",r.no||"",r.title+" → "+s);render();sync(r).then(ok=>{if(!ok)load()})}
@@ -179,12 +222,32 @@ const k=MON[+f.slice(5,7)-1]+" "+f.slice(0,4),key=f+($("ftr").value||"00:00");
 const n=data.filter(r=>isInd(r)&&r.id!=editId&&(!r.no||AUTO.test(r.no))&&/^\d{4}-\d{2}-\d{2}$/.test(r.filed||"")&&r.filed.slice(0,7)==f.slice(0,7)&&(r.filed+(r.timeReceived||"00:00"))<=key).length+1;
 $("fref").textContent=k+"-"+String(n).padStart(3,"0")+" (provisional)"}
 function openForm(id){editId=id||null;const r=id?data.find(x=>x.id==id):{filed:today(),type:PAGE=="barangay"?BT[0]:PAGE=="correspondence"?CT[0]:TY[0],status:ST[0],committee:CM[0]};if(id&&!r)return;
-$("cls").innerHTML=CLS.map(c=>`<label><input type="radio" name="dc" value="${c[0]}"${c[0]==clsOfType(r.type)?" checked":""} onchange="fillTypes()">${c[0]}</label>`).join("");fillTypes();$("fte").hidden=true;$("mt").textContent=id?"Edit agenda":"Add agenda";if(r.type&&![...$("fy").options].some(o=>o.value==r.type))$("fy").add(new Option(r.type));if(r.status&&![...$("fst").options].some(o=>o.value==r.status))$("fst").add(new Option(r.status));for(const k in M)$(k).value=r[M[k]]||"";$("fo").value="";oth();sess=(r.sessions||[]).slice();drawSess();coms=cms(r).length?cms(r).slice():[CM[0]];drawCom();reps=repList(r).map(x=>({no:x.no,link:x.link}));if(!reps.length)reps=[{no:"",link:""}];drawRep();$("fd").oninput=$("ftr").oninput=pr;pr();$("fup").hidden=!AS;$("ff").value="";$("fcur").textContent=r.reportFile?"Current file: "+r.reportFile.name:"";$("dr").classList.add("on");$("dr").scrollTop=0}
-function oth(){$("fo").hidden=$("fy").value!="Other: Specify"}
-function closeForm(){$("dr").classList.remove("on")}
+$("cls").innerHTML=CLS.map(c=>`<label><input type="radio" name="dc" value="${c[0]}"${c[0]==clsOfType(r.type)?" checked":""} onchange="fillTypes()">${c[0]}</label>`).join("");fillTypes();$("fte").hidden=true;$("mt").textContent=id?"Edit agenda":"Add agenda";if(r.type&&![...$("fy").options].some(o=>o.value==r.type))$("fy").add(new Option(r.type));for(const k in M)$(k).value=r[M[k]]||"";$("fo").value="";oth();sess=(r.sessions||[]).slice();drawSess();coms=cms(r).length?cms(r).slice():[CM[0]];drawCom();reps=repList(r).map(x=>({no:x.no,link:x.link}));if(!reps.length)reps=[{no:"",link:""}];drawRep();$("fd").oninput=$("ftr").oninput=pr;pr();$("fup").hidden=!AS;$("ff").value="";$("fcur").textContent=r.reportFile?"Current file: "+r.reportFile.name:"";$("dr").classList.add("on");$("drb").classList.add("on");$("dr").querySelector(".mb").scrollTop=0;drawStb();$("stp").hidden=true;$("stb").setAttribute("aria-expanded","false")}
+function oth(){$("fo").hidden=$("fy").value!="Other: Specify";if(!$("stp").hidden)drawSP()}
+function closeForm(){$("dr").classList.remove("on");$("drb").classList.remove("on")}
+addEventListener("keydown",e=>{if(e.key!=="Escape"||!$("dr").classList.contains("on"))return;if(!$("stp").hidden){$("stp").hidden=true;$("stb").setAttribute("aria-expanded","false")}else closeForm()});
+// ---- Status picker: stage > status > sub-flow columns. Click selects; the arrow (or hover on desktop) opens a sub-flow.
+let SPATH=[];
+const stLabel=s=>{if(!s)return"Select a status";const o=GOF[s];return o?GN[o.g].replace(/^\d+\.\s*/,"")+" › "+[...o.path,s].join(" › "):s};
+function drawStb(){const v=$("fst").value;$("stb").textContent=stLabel(v)+"  ▾";$("stb").classList.toggle("ph",!v)}
+function togSP(){const p=$("stp");if(p.hidden){const o=GOF[$("fst").value];SPATH=o?[o.g,...o.path]:[];drawSP();p.hidden=false}else p.hidden=true;$("stb").setAttribute("aria-expanded",String(!p.hidden))}
+function drawSP(){const cur=$("fst").value,type=$("fy").value;
+const row=s=>{const ok=canUse(s,type)||s==cur,k=!!KIDS[s];return `<div class="spr${s==cur?" sel":""}${SPATH.includes(s)?" on":""}"><button type="button" class="spn" ${ok?"":'disabled title="Not available for this document type"'} onclick='pickS(${jq(s)})' onmouseenter='hovS(${jq(s)})'>${esc(s)}</button>${k?`<button type="button" class="spk" aria-label="Show ${esc(s)} sub-steps" onclick='openK(${jq(s)})'>›</button>`:""}</div>`};
+const col=(h,b)=>`<div class="spc"><div class="sph">${esc(h)}</div>${b}</div>`;
+let h=col("Stage",GN.map((n,g)=>`<div class="spr${SPATH[0]===g?" on":""}"><button type="button" class="spn" onclick="selG(${g})" onmouseenter="selG(${g})">${esc(n)}</button><span class="spk">›</span></div>`).join(""));
+if(SPATH[0]!==undefined){h+=col(GN[SPATH[0]],TREE[SPATH[0]][1].map(x=>row(typeof x=="string"?x:x.s)).join(""));
+for(let i=1;i<SPATH.length;i++)if(KIDS[SPATH[i]])h+=col(KIDS[SPATH[i]].h,KIDS[SPATH[i]].items.map(row).join(""))}
+$("stp").innerHTML=h}
+function selG(g){if(SPATH.length==1&&SPATH[0]===g)return;SPATH=[g];drawSP()}
+function setPath(s,open){const o=GOF[s],p=[o.g,...o.path];if(open&&KIDS[s])p.push(s);if(p.join("|")===SPATH.join("|"))return;SPATH=p;drawSP()}
+function hovS(s){if(matchMedia("(hover:hover)").matches)setPath(s,true)}
+function openK(s){setPath(s,true)}
+function pickS(s){$("fst").value=s;if(APPR.includes(s)&&!$("fm").value)$("fm").value=today();$("stp").hidden=true;$("stb").setAttribute("aria-expanded","false");drawStb()}
 let saving=false;
 async function save(){if(saving)return;if(!$("ft").value.trim()){$("fte").hidden=false;$("ft").focus();return}
 if($("fy").value=="Other: Specify"&&!$("fo").value.trim()){alert("Specify the other document type.");$("fo").focus();return}
+if(!$("fst").value){alert("Choose a status.");return}
+if(!canUse($("fst").value,$("fy").value)){alert("\u201c"+$("fst").value+"\u201d is not available for this document type.");return}
 saving=true;try{
 const isNew=!editId,r=isNew?{id:Date.now(),stageDate:today()}:data.find(x=>x.id==editId);
 if(!r){alert("This item no longer exists.");closeForm();return}
