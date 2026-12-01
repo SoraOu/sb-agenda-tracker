@@ -1,0 +1,518 @@
+diff --git a/app.js b/app.js
+index 38074cf..3ed4d1d 100644
+--- a/app.js
++++ b/app.js
+@@ -1,7 +1,7 @@
+ // Shared app logic: data, Supabase sync, alerts, rendering, forms. Used by every page.
+ // Add/Edit, Customize and Sign-in drawers are shared by every page.
+ document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="mt">
+-<div class="dh"><b id="mt" style="font-size:17px;font-weight:600">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
++<div class="dh"><b id="mt" class="mdt">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
+ <div class="mb">
+ <div class="stw"><label>Status</label><input type="hidden" id="fst"><button type="button" id="stb" class="stb" onclick="togSP()" aria-haspopup="listbox" aria-expanded="false"></button><div id="stp" class="stp" hidden></div></div>
+ <section><h3 class="fs">Document</h3>
+@@ -16,15 +16,15 @@ document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr
+ <div><label>Meeting Dates</label><div id="ss" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addSess()" style="margin-top:6px">+ Add meeting date</button></div>
+ </section>
+ <section><h3 class="fs">Committee report</h3><div id="rl" style="display:grid;gap:8px"></div><button type="button" class="ghost" onclick="addRep()" style="margin-top:6px">+ Add Comm. Report</button>
+-<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:12px;color:var(--mut);margin-top:4px"></div></div></section>
++<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:var(--fs-meta);color:var(--mut);margin-top:4px"></div></div></section>
+ <section><h3 class="fs">Notes</h3><div><label for="fk">Remarks / next steps</label><textarea id="fk" rows="3"></textarea></div>
+-<div style="background:var(--pri2);border-radius:8px;padding:10px;font-size:13px">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div></section>
++<div style="background:var(--pri2);border-radius:8px;padding:12px;font-size:var(--fs-support)">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div></section>
+ </div>
+ <div class="sb"><button class="pri" onclick="save()">Save</button><button class="ghost" onclick="closeForm()">Cancel</button></div>
+ </div>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
+ <div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/audit.html b/audit.html
+index f6332ee..f1fe4a6 100644
+--- a/audit.html
++++ b/audit.html
+@@ -8,8 +8,8 @@
+ <script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+ <script src="shell.js"></script>
+ <main><div id="sv"></div></main>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/barangay.html b/barangay.html
+index a17f615..c034cfe 100644
+--- a/barangay.html
++++ b/barangay.html
+@@ -17,7 +17,7 @@
+ <div class="pg on">
+ <div class="card"><h2><span id="pt">Barangay Documents – Pipeline by stage</span> <a onclick="clearF()">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
+ <div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><label for="fs">Sort</label><select id="fs" onchange="srtSel(this.value)"><option value="filed:-1">Newest received</option><option value="dp:-1">Longest in pipeline</option><option value="ls:-1">Longest since meeting</option><option value="pa:-1">Longest since approval</option><option value="title:1">Title</option></select><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
+-<div class="card"><h2><span><span id="rt">Barangay Documents Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
++<div class="card"><h2><span><span id="rt">Barangay Documents Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
+ <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
+ </div>
+ </main>
+diff --git a/common.js b/common.js
+index 0c5ebbf..5215c47 100644
+--- a/common.js
++++ b/common.js
+@@ -11,7 +11,7 @@ const nul=v=>v===""||v===undefined?null:v;
+ // Fire-and-forget audit entry (Audit Trail page). Never blocks or breaks the action it records.
+ const audit=(a,r,d)=>{(async()=>{try{const{data:{session}}=await SB.auth.getSession();await SB.from("sb_audit_log").insert({user_email:session&&session.user?session.user.email:"",action:a,record_ref:r||"",details:d||""})}catch(e){}})()};
+ function ask(title,fields,v={}){return new Promise(res=>{const d=$("fm"),f=$("ff2");
+-f.innerHTML=`<h3 style="margin:0 0 10px;font:600 18px var(--fh)">${esc(title)}</h3>`+fields.map(x=>`<div style="margin-bottom:8px"><label>${esc(x.l)}</label>`+(
++f.innerHTML=`<h3 style="margin:0 0 10px;font:var(--fw-semi) var(--fs-sub)/var(--lh-head) var(--fb)">${esc(title)}</h3>`+fields.map(x=>`<div style="margin-bottom:8px"><label>${esc(x.l)}</label>`+(
+ x.t=="select"?`<select name="${x.k}">${x.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}"${String(a)==String(v[x.k]??"")?" selected":""}>${esc(b)}</option>`}).join("")}</select>`
+ :x.t=="area"?`<textarea name="${x.k}" rows="3">${esc(v[x.k]||"")}</textarea>`
+ :`<input name="${x.k}" type="${x.t||"text"}" value="${esc(v[x.k]||"")}">`)+"</div>").join("")+`<div class="cfb"><button type="button" class="ghost" id="fx">Cancel</button><button class="pri">Save</button></div>`;
+diff --git a/correspondence.html b/correspondence.html
+index 068261c..56e4d21 100644
+--- a/correspondence.html
++++ b/correspondence.html
+@@ -17,7 +17,7 @@
+ <div class="pg on">
+ <div class="card"><h2><span id="pt">Pipeline by stage</span> <a onclick="clearF()">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
+ <div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><label for="fs">Sort</label><select id="fs" onchange="srtSel(this.value)"><option value="filed:-1">Newest received</option><option value="dp:-1">Longest in pipeline</option><option value="ls:-1">Longest since meeting</option><option value="pa:-1">Longest since approval</option><option value="title:1">Title</option></select><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
+-<div class="card"><h2><span><span id="rt">Correspondence &amp; Communication Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
++<div class="card"><h2><span><span id="rt">Correspondence &amp; Communication Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
+ <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
+ </div>
+ </main>
+diff --git a/legislative.html b/legislative.html
+index 3deebe8..b1958fd 100644
+--- a/legislative.html
++++ b/legislative.html
+@@ -17,7 +17,7 @@
+ <div class="pg on">
+ <div class="card"><h2><span id="pt">Pipeline by stage</span> <a onclick="clearF()">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
+ <div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><label for="fs">Sort</label><select id="fs" onchange="srtSel(this.value)"><option value="filed:-1">Newest received</option><option value="dp:-1">Longest in pipeline</option><option value="ls:-1">Longest since meeting</option><option value="pa:-1">Longest since approval</option><option value="title:1">Title</option></select><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
+-<div class="card"><h2><span><span id="rt">Legislative Documents Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
++<div class="card"><h2><span><span id="rt">Legislative Documents Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
+ <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
+ </div>
+ </main>
+diff --git a/municipal.html b/municipal.html
+index 6c32b49..82fdaaf 100644
+--- a/municipal.html
++++ b/municipal.html
+@@ -11,7 +11,7 @@
+ <div class="pg on">
+ <div class="card"><h2><span id="pt">Municipal Ordinances – Pipeline by Stage</span> <a onclick="setF('st','')">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
+ <div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
+-<div class="card"><h2><span><span id="rt">Municipal Ordinances Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
++<div class="card"><h2><span><span id="rt">Municipal Ordinances Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
+ <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
+ </div>
+ </main>
+diff --git a/ordinances.html b/ordinances.html
+index 6552101..ad2136a 100644
+--- a/ordinances.html
++++ b/ordinances.html
+@@ -8,8 +8,8 @@
+ <script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+ <script src="shell.js"></script>
+ <main><div id="sv"></div></main>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/resolutions.html b/resolutions.html
+index 4508c65..2bbef6e 100644
+--- a/resolutions.html
++++ b/resolutions.html
+@@ -8,8 +8,8 @@
+ <script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+ <script src="shell.js"></script>
+ <main><div id="sv"></div></main>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/roles.html b/roles.html
+index b5eab20..5cb75a5 100644
+--- a/roles.html
++++ b/roles.html
+@@ -8,8 +8,8 @@
+ <script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+ <script src="shell.js"></script>
+ <main><div id="sv"></div></main>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/sessions-page.js b/sessions-page.js
+index dc69381..f6e4cfb 100644
+--- a/sessions-page.js
++++ b/sessions-page.js
+@@ -16,7 +16,7 @@ const T=f=>async(...a)=>{try{return await f(...a)}catch(e){toast(e.message||Stri
+ const nul=v=>v===""?null:v,splitCm=s=>String(s||"").split(/\s*;\s*/).filter(Boolean);
+ 
+ function ask(title,fields,v={}){return new Promise(res=>{const d=$("fm"),f=$("ff2");
+-f.innerHTML=`<h3 style="margin:0 0 10px;font:600 18px var(--fh)">${esc(title)}</h3>`+fields.map(x=>`<div style="margin-bottom:8px"><label>${esc(x.l)}</label>`+(
++f.innerHTML=`<h3 style="margin:0 0 10px;font:var(--fw-semi) var(--fs-sub)/var(--lh-head) var(--fb)">${esc(title)}</h3>`+fields.map(x=>`<div style="margin-bottom:8px"><label>${esc(x.l)}</label>`+(
+ x.t=="select"?`<select name="${x.k}">${x.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}"${String(a)==String(v[x.k]??"")?" selected":""}>${esc(b)}</option>`}).join("")}</select>`
+ :x.t=="multi"?`<div style="max-height:180px;overflow:auto;border:1px solid var(--bd);border-radius:6px;padding:6px">${x.o.map(o=>`<label style="display:flex;gap:6px;font-weight:400"><input type="checkbox" name="${x.k}" value="${esc(o)}"${(v[x.k]||[]).includes(o)?" checked":""}>${esc(o)}</label>`).join("")}</div>`
+ :x.t=="area"?`<textarea name="${x.k}" rows="3">${esc(v[x.k]||"")}</textarea>`
+diff --git a/sessions.html b/sessions.html
+index 9217f5e..75e6126 100644
+--- a/sessions.html
++++ b/sessions.html
+@@ -8,8 +8,8 @@
+ <script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+ <script src="shell.js"></script>
+ <main><div id="sv"></div></main>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/settings.html b/settings.html
+index 9a8a179..dae0363 100644
+--- a/settings.html
++++ b/settings.html
+@@ -8,8 +8,8 @@
+ <script>const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));</script>
+ <script src="shell.js"></script>
+ <main><div id="sv"></div></main>
+-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
+-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
++<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div><div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
++<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
+ <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
+ <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
+ <button class="pri" onclick="login()">Sign in</button></div>
+diff --git a/shell.js b/shell.js
+index d3abee0..692b28d 100644
+--- a/shell.js
++++ b/shell.js
+@@ -7,4 +7,4 @@ document.body.insertAdjacentHTML("afterbegin",`<header class="top"><button class
+ <div class="act"><button class="ghost" id="so" hidden onclick="SB.auth.signOut().then(()=>location.reload())">Sign out</button><button class="ghost" onclick="openTP()">Customize</button>${HOME||REG?'<button class="pri" id="ab" onclick="openForm()">Add agenda</button>':""}</div></header>
+ <aside class="sidebar" id="sb" aria-label="Main navigation">${NG.map(g=>`<div class="nl">${g[0]}</div><nav>${g[1].map(n=>n[1]?`<a href="${n[1]}"${n[0]===PAGE?' class="on" aria-current="page"':""}><span class="ico">${n[2]}</span>${n[3].replace("&","&amp;")}</a>`:`<button type="button" onclick="openTP()"><span class="ico">${n[2]}</span>${n[3]}</button>`).join("")}</nav>`).join("")}<div class="sf">Legislative Management System<br>Office of the Sangguniang Bayan \u00B7 Mogpog</div></aside>
+ <div class="ph"><h1>${TTL.replace("&","&amp;")}</h1><span class="dt">${new Date().toLocaleDateString("en-PH",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}</span>${REG?'<input id="q" type="search" aria-label="Search" placeholder="Search title or from" oninput="render()">':""}</div>`);
+-const hh=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header.top").offsetHeight+"px");hh();addEventListener("resize",hh);
++const hh=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header.top").offsetHeight+"px");hh();addEventListener("resize",hh);if(window.ResizeObserver)new ResizeObserver(hh).observe(document.querySelector("header.top"));
+diff --git a/signed.html b/signed.html
+index c3c10e7..b6fad6a 100644
+--- a/signed.html
++++ b/signed.html
+@@ -11,7 +11,7 @@
+ <div class="pg on">
+ <div class="card"><h2><span id="pt">Signed Resolutions – Pipeline by Stage</span> <a onclick="setF('st','')">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
+ <div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
+-<div class="card"><h2><span><span id="rt">Signed Resolutions Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:13px;color:var(--mut)" id="cnt"></span></span></h2>
++<div class="card"><h2><span><span id="rt">Signed Resolutions Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
+ <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
+ </div>
+ </main>
+diff --git a/similarity.js b/similarity.js
+index cb92caf..40510a5 100644
+--- a/similarity.js
++++ b/similarity.js
+@@ -55,15 +55,15 @@ $("sim-mbx").innerHTML=`<h3>Duplicate Detection Audit Trail</h3><div class="sim-
+ /* ---------- wiring into app.js ---------- */
+ document.head.insertAdjacentHTML("beforeend","<style>"+`
+ .sim-mdl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}.sim-mdl.on{display:flex}
+-.sim-mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;width:min(780px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}.sim-mb h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--bd);font-size:20px;font-weight:600}
+-.sim-mc{padding:16px 20px;overflow:auto;display:grid;gap:12px}.sim-mc label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:3px}.sim-mf{padding:12px 20px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+-.sim-sm{border:1px solid var(--bd);border-radius:8px;padding:10px;display:grid;gap:4px}.sim-sm small,.sim-gi small{color:var(--mut);font-size:13px}
+-.sim-pcs{font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb);font-size:12px;white-space:nowrap}.sim-pcs.h{background:var(--warnbg);color:var(--warn)}
+-.sim-lb{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--pri2);color:var(--lnk);white-space:nowrap}
++.sim-mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;width:min(780px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}.sim-mb h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--bd);font-size:var(--fs-section);font-weight:var(--fw-semi);line-height:var(--lh-head)}
++.sim-mc{padding:16px 20px;overflow:auto;display:grid;gap:12px}.sim-mc label{display:block;font-size:var(--fs-form);font-weight:var(--fw-semi);color:var(--mut);margin-bottom:6px}.sim-mf{padding:12px 20px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
++.sim-sm{border:1px solid var(--bd);border-radius:8px;padding:10px;display:grid;gap:4px}.sim-sm small,.sim-gi small{color:var(--mut);font-size:var(--fs-meta)}
++.sim-pcs{font-weight:var(--fw-bold);padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb);font-size:var(--fs-badge);white-space:nowrap}.sim-pcs.h{background:var(--warnbg);color:var(--warn)}
++.sim-lb{display:inline-block;font-size:var(--fs-badge);font-weight:var(--fw-bold);letter-spacing:.02em;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--pri2);color:var(--lnk);white-space:nowrap}
+ .sim-gp{display:grid;gap:6px;padding:10px 12px;margin:0 0 10px;background:var(--sec);border-radius:8px}tr.sim-gprow td{background:var(--sec)}
+ .sim-gi{border-left:4px solid var(--acc);padding:8px 12px;background:var(--card);border-radius:6px;display:grid;gap:3px}
+-.sim-rd label{display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--tx);font-size:14px;padding:4px 0}.sim-rd input{width:16px;height:16px;padding:0;margin-top:3px}
+-.sim-ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:13px;color:var(--mut)}
++.sim-rd label{display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--tx);font-size:var(--fs-form);padding:6px 0}.sim-rd input{width:16px;height:16px;padding:0;margin-top:3px}
++.sim-ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:var(--fs-meta);color:var(--mut)}
+ `+"</style>");
+ document.body.insertAdjacentHTML("beforeend",'<div class="sim-mdl" id="sim-md" role="alertdialog" aria-modal="true" aria-label="Similar documents detected"><div class="sim-mb" id="sim-mbx"></div></div>');
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sim-md").classList.contains("on")){const x=$("smx");x?x.click():$("sim-md").classList.remove("on")}});
+diff --git a/styles.css b/styles.css
+index 41c5167..aa179db 100644
+--- a/styles.css
++++ b/styles.css
+@@ -1,127 +1,132 @@
+-@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap");
+ /* SB Agenda Tracker. Tokens, base, shell, components, pages, print. Theme colours are set at runtime by theme.js. */
+-:root{--sub:#EFEAE5;--pri2:#F1E9E7;--sec:#F3EEEA;--acc:#C8961A;--bg:#F5F6F8;--card:#fff;--tx:#1D2230;--mut:#5B6472;--bd:#D9DDE3;--pri:#7A1414;--btx:#fff;--btnh:#521010;--lnk:#7A1414;--ring:#7A1414;--ok:#1a7f4b;--okbg:#e3f5ec;--warn:#b42318;--warnbg:#fde8e6;--amb:#8a5a00;--ambbg:#fff3d6;--r:6px;--fh:Newsreader,Georgia,serif;--fb:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
++:root{--sub:#EFEAE5;--pri2:#F1E9E7;--sec:#F3EEEA;--acc:#C8961A;--bg:#F5F6F8;--card:#fff;--tx:#1D2230;--mut:#5B6472;--bd:#D9DDE3;--pri:#7A1414;--btx:#fff;--btnh:#521010;--lnk:#7A1414;--ring:#7A1414;--ok:#177645;--okbg:#e3f5ec;--warn:#b42318;--warnbg:#fde8e6;--amb:#8a5a00;--ambbg:#fff3d6;--r:6px;--fb:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif;--fh:var(--fb);--fs-title:28px;--fs-brand:20px;--fs-section:22px;--fs-sub:18px;--fs-nav:17px;--fs-body:16px;--fs-table:16px;--fs-form:16px;--fs-btn:16px;--fs-th:15px;--fs-support:14px;--fs-badge:14px;--fs-meta:14px;--fs-kpi:30px;--fw-regular:400;--fw-medium:500;--fw-semi:600;--fw-bold:700;--lh-body:1.6;--lh-head:1.3;--sbw:288px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+ html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}[hidden]{display:none!important}
+-body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 var(--fb);font-variant-numeric:tabular-nums}
+-button{font:500 14px var(--fb);cursor:pointer}:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+-input,select,textarea{padding:8px 10px;border:1px solid var(--bd);border-radius:var(--r);background:var(--card);color:var(--tx);font:inherit;width:100%}
++body{margin:0;background:var(--bg);color:var(--tx);font:var(--fw-regular) var(--fs-body)/var(--lh-body) var(--fb);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;text-size-adjust:100%}
++h1,h2,h3,h4{line-height:var(--lh-head);font-family:var(--fb)}
++b,strong{font-weight:var(--fw-bold)}small{font-size:var(--fs-meta)}
++button{font:var(--fw-medium) var(--fs-btn)/1.4 var(--fb);cursor:pointer}:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
++input,select,textarea{padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--card);color:var(--tx);font:var(--fw-regular) var(--fs-form)/1.4 var(--fb);width:100%}
++option,optgroup{font-family:var(--fb);font-size:var(--fs-form)}
+ input[type=checkbox]{width:16px;height:16px;padding:0;accent-color:var(--pri)}
+-.pri{background:var(--pri);color:var(--btx);border:0;padding:9px 16px;border-radius:var(--r);font-weight:600}.pri:hover{background:var(--btnh)}
++.pri{background:var(--pri);color:var(--btx);border:0;padding:10px 18px;border-radius:var(--r);font-weight:var(--fw-semi)}.pri:hover{background:var(--btnh)}
+ .pri.dg{background:var(--warn);color:#fff}
+-.ghost{background:none;border:1px solid var(--bd);color:var(--tx);padding:9px 16px;border-radius:var(--r)}
++.ghost{background:none;border:1px solid var(--bd);color:var(--tx);padding:10px 18px;border-radius:var(--r)}
+ /* Shell */
+ .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px 28px;background:var(--pri);color:var(--btx)}
+ .top :focus-visible{outline-color:var(--btx)}
+ .brand{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none}
+ .logo{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--acc)}
+-.bt b{display:block;font:600 18px/1.15 var(--fh)}.bt small{font-size:12px;opacity:.8}
++.bt b{display:block;font:var(--fw-bold) var(--fs-brand)/var(--lh-head) var(--fb)}.bt small{font-size:var(--fs-meta);opacity:.9}
+ .top nav{display:flex;gap:4px}
+-.top nav a{padding:10px 14px;color:inherit;text-decoration:none;font-weight:500;font-size:14px;border-radius:var(--r) var(--r) 0 0}
+-.top nav a:hover{background:#ffffff1f}.top nav a.on{font-weight:600;box-shadow:inset 0 -3px var(--acc)}
++.top nav a{padding:12px 16px;color:inherit;text-decoration:none;font-weight:var(--fw-medium);font-size:var(--fs-nav);border-radius:var(--r) var(--r) 0 0}
++.top nav a:hover{background:#ffffff1f}.top nav a.on{font-weight:var(--fw-semi);box-shadow:inset 0 -3px var(--acc)}
+ .act{display:flex;gap:8px;align-items:center;margin-left:auto;flex:none}
+ .top input{width:240px;background:#ffffff24;border-color:#ffffff59;color:inherit}.top input::placeholder{color:inherit;opacity:.75}
+ .top .ghost{color:inherit;border-color:color-mix(in srgb,currentColor 45%,transparent)}.top .ghost:hover{background:#ffffff1f}
+ .top .pri{background:var(--btx);color:var(--pri)}.top .pri:hover{background:var(--sub)}
+ .ph{max-width:1500px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px}
+-.ph h1{font:600 30px/1.15 var(--fh);margin:0;flex:1 1 auto}.ph input{width:260px;max-width:100%}.dt{font-size:13px;color:var(--mut)}
++.ph h1{font:var(--fw-bold) var(--fs-title)/var(--lh-head) var(--fb);margin:0;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.ph input{width:260px;max-width:100%}.dt{font-size:var(--fs-meta);color:var(--mut)}
+ main{max-width:1500px;margin:0 auto;padding:16px 28px 40px;display:grid;gap:18px}
+ body.lock main,body.lock .ph,body.lock .top nav,body.lock .top .act{display:none}
+ .pg{display:none}.pg.on{display:grid;gap:18px}.two{grid-template-columns:1fr}
+ @media(min-width:1200px){.two{grid-template-columns:1fr 1fr;align-items:start}}
++/* Larger type needs more room: cards holding wide tables stack until the screen is wide enough for two columns */
++@media(min-width:1200px) and (max-width:1799px){.two:has(.ct thead th:nth-child(4)){grid-template-columns:minmax(0,1fr)}}
+ /* Cards, figures */
+ .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px 20px;overflow:hidden}
+-.card h2{font:600 20px/1.2 var(--fh);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+-.card h2 a{font:400 13px var(--fb);color:var(--lnk);cursor:pointer}
+-.leg{display:flex;font-size:12px;color:var(--mut);margin-top:10px}
++.card h2{font:var(--fw-semi) var(--fs-section)/var(--lh-head) var(--fb);margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
++.card h2 a{font:var(--fw-regular) var(--fs-btn)/1.4 var(--fb);color:var(--lnk);cursor:pointer}
++.leg{display:flex;font-size:var(--fs-support);color:var(--mut);margin-top:10px}
+ .kpis{display:flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+-.kpi{flex:1 1 130px;padding:14px 18px;border-left:1px solid var(--bd)}.kpi:first-child{border-left:0}
+-.kpi b{display:block;font:600 32px/1.1 var(--fh)}.kpi span{color:var(--mut);font-size:13px}.kpi.w b{color:var(--warn)}
+-#nc{font:600 13px var(--fb);color:var(--warn)}
+-.na{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:10px 12px;border-top:1px solid var(--bd);border-left:3px solid var(--warn);color:inherit;text-decoration:none}
+-.na:hover{background:var(--pri2)}.nt{font:500 16px/1.35 var(--fh)}.nm{color:var(--mut);font-size:13px}
+-.nd{grid-column:2;grid-row:1/span 2;align-self:center;text-align:right;color:var(--warn);font-weight:600;font-size:13px;max-width:240px}
++.kpi{flex:1 1 150px;padding:16px 20px;border-left:1px solid var(--bd)}.kpi:first-child{border-left:0}
++.kpi b{display:block;font:var(--fw-bold) var(--fs-kpi)/var(--lh-head) var(--fb)}.kpi span{color:var(--mut);font-size:var(--fs-meta)}.kpi.w b{color:var(--warn)}
++#nc{font:var(--fw-semi) var(--fs-badge) var(--fb);color:var(--warn)}
++.na{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 14px;border-top:1px solid var(--bd);border-left:3px solid var(--warn);color:inherit;text-decoration:none}
++.na:hover{background:var(--pri2)}.nt{font:var(--fw-semi) var(--fs-body)/1.4 var(--fb)}.nm{color:var(--mut);font-size:var(--fs-meta)}
++.nd{grid-column:2;grid-row:1/span 2;align-self:center;text-align:right;color:var(--warn);font-weight:var(--fw-semi);font-size:var(--fs-meta);max-width:240px}
+ .mo,.empty{color:var(--mut);margin:10px 0 0}.empty{text-align:center;padding:30px}
+ /* Stage rail */
+-#cs{display:flex;flex-wrap:wrap;gap:14px 28px}.gr h3{font:600 13px var(--fb);color:var(--mut);margin:0 0 6px}.gc{display:flex;flex-wrap:wrap;gap:6px}
+-.pl{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r);font-size:13px;font-weight:500}
+-.pl b{font:600 15px var(--fh)}.pl:hover{background:var(--pri2)}.pl.on{border-color:var(--pri);background:var(--pri2);box-shadow:inset 3px 0 var(--acc)}
+-.pl em{font-style:normal;font-size:12px;font-weight:600;color:var(--warn)}.gr.cl .pl{color:var(--mut)}
++#cs{display:flex;flex-wrap:wrap;gap:14px 28px}.gr h3{font:var(--fw-semi) var(--fs-support)/var(--lh-head) var(--fb);color:var(--mut);margin:0 0 8px}.gc{display:flex;flex-wrap:wrap;gap:8px}
++.pl{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r);font-size:var(--fs-btn);font-weight:var(--fw-medium)}
++.pl b{font:var(--fw-semi) var(--fs-body) var(--fb)}.pl:hover{background:var(--pri2)}.pl.on{border-color:var(--pri);background:var(--pri2);box-shadow:inset 3px 0 var(--acc)}
++.pl em{font-style:normal;font-size:var(--fs-badge);font-weight:var(--fw-semi);color:var(--warn)}.gr.cl .pl{color:var(--mut)}
+ /* Filters */
+-.fbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}.fbar label{font-size:13px;font-weight:600;color:var(--mut)}
++.fbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}.fbar label{font-size:var(--fs-form);font-weight:var(--fw-semi);color:var(--mut)}
+ .fbar select{width:min(360px,100%)}.fbar #fs{width:200px}.fbar .ck2{display:flex;align-items:center;gap:6px;color:var(--tx)}.vw{margin-left:auto}
+-.chip{display:inline-block;background:var(--pri2);color:var(--lnk);border-radius:4px;padding:2px 10px;font:500 12px var(--fb);margin-left:6px;cursor:pointer}
++.chip{display:inline-block;background:var(--pri2);color:var(--lnk);border-radius:4px;padding:2px 10px;font:var(--fw-medium) var(--fs-badge)/1.5 var(--fb);margin-left:6px;cursor:pointer}
+ /* Docket */
+ .dk{display:grid;grid-template-columns:auto minmax(0,1fr) 300px;gap:14px 20px;padding:14px 15px 14px 12px;border-top:1px solid var(--bd);border-left:3px solid transparent}
+ .dk.ko{border-left-color:var(--warn)}.dk.kt{border-left-color:var(--amb)}
+-.dm h3{font:500 17px/1.35 var(--fh);margin:0 0 8px}.dm p{margin:2px 0;font-size:14px}.dm .lb{color:var(--mut)}.dm .gap{display:inline-block;width:2.5em}
++.dm h3{font:var(--fw-semi) var(--fs-sub)/1.4 var(--fb);margin:0 0 8px}.dm p{margin:4px 0;font-size:var(--fs-body)}.dm .lb{color:var(--mut)}.dm .gap{display:inline-block;width:2.5em}
+ .ds{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}.ds select{width:100%;min-width:0}
+-.br{display:grid;grid-template-columns:92px 1fr 36px;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.br b{text-align:right;color:var(--tx);font-weight:600}
++.br{display:grid;grid-template-columns:120px 1fr 40px;gap:8px;align-items:center;font-size:var(--fs-meta);color:var(--mut)}.br b{text-align:right;color:var(--tx);font-weight:var(--fw-semi)}
+ .br i{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent calc(33.3% - 1px),var(--bd) 0 calc(33.3% + 1px),transparent 0 calc(66.6% - 1px),var(--bd) 0 calc(66.6% + 1px),transparent 0),var(--pri2)}
+ .br i::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:3px;background:var(--ok)}.br.l1 i::before{background:var(--amb)}.br.l2 i::before{background:var(--warn)}
+ .ac{display:flex;gap:4px;justify-content:flex-end}
+ /* Table */
+ .tw{overflow-x:auto}.tw:has(#tb){max-height:calc(100vh - 250px);overflow:auto}
+-table{border-collapse:collapse;width:100%;min-width:1180px}
+-th{text-align:left;font:600 12px var(--fb);color:var(--mut);padding:8px;border-bottom:1px solid var(--bd);cursor:pointer;white-space:nowrap}
++table{border-collapse:collapse;width:100%;min-width:1400px}
++th{text-align:left;font:var(--fw-semi) var(--fs-th)/1.4 var(--fb);color:var(--mut);padding:12px 14px;border-bottom:1px solid var(--bd);cursor:pointer;white-space:nowrap}
+ .tw:has(#tb) th{position:sticky;top:0;z-index:3;background:var(--card)}
+-td{padding:8px;font-size:14px;border-bottom:1px solid var(--bd);vertical-align:top}tbody tr:hover td{background:var(--pri2)}
+-td select{padding:5px;font-size:13px;width:200px}.t{min-width:320px;max-width:520px}.t small{color:var(--mut);font-size:13px}
+-td button,.ac button{background:none;border:0;color:var(--lnk);padding:4px 8px;font-size:13px}td button.d,.ac .d{color:var(--warn)}td a,.dm a{color:var(--lnk)}
+-.ct{min-width:0}.ct th{cursor:default;text-align:center;position:sticky;top:0;background:var(--card)}.ct th:first-child,.ct td:first-child{text-align:left}
+-.ct td{text-align:center;padding:6px 8px;font-size:13px}.ct td.z{color:var(--mut);opacity:.5}
+-.gh td{background:var(--sec);font-weight:600;text-align:left!important;font-size:13px}.clk{cursor:pointer}.clk:hover td{background:var(--pri2)}
++td{padding:12px 14px;font-size:var(--fs-table);line-height:1.5;border-bottom:1px solid var(--bd);vertical-align:top}tbody tr:hover td{background:var(--pri2)}
++td select{padding:8px 10px;font-size:var(--fs-form);width:220px}.t{min-width:320px;max-width:520px}.t small{color:var(--mut);font-size:var(--fs-meta)}
++td button,.ac button{background:none;border:0;color:var(--lnk);padding:6px 10px;font-size:var(--fs-btn)}td button.d,.ac .d{color:var(--warn)}td a,.dm a{color:var(--lnk)}
++.ct,.cr{min-width:0}.ct th{cursor:default;text-align:center;position:sticky;top:0;background:var(--card)}.ct th:first-child,.ct td:first-child{text-align:left}
++.ct td{text-align:center;padding:10px 12px;font-size:var(--fs-table)}.ct td.z{color:var(--mut);opacity:.5}
++.gh td{background:var(--sec);font-weight:var(--fw-semi);text-align:left!important;font-size:var(--fs-table)}.clk{cursor:pointer}.clk:hover td{background:var(--pri2)}
+ /* Alerts */
+-.pill{font:600 12px var(--fb);padding:3px 10px;border-radius:4px;background:var(--okbg);color:var(--ok);white-space:nowrap}
++.pill{font:var(--fw-semi) var(--fs-badge)/1.4 var(--fb);padding:4px 10px;border-radius:4px;background:var(--okbg);color:var(--ok);white-space:nowrap}
+ .pill.o{background:var(--warnbg);color:var(--warn)}.pill.o::before{content:"\2691\00a0"}.pill.t{background:var(--ambbg);color:var(--amb)}.pill.n{background:var(--pri2);color:var(--tx)}
+-.al{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;cursor:help}.al .at{font-size:11px;color:var(--mut)}
+-.al .tip{display:none;position:absolute;right:0;top:100%;margin-top:4px;z-index:15;min-width:220px;max-width:min(300px,80vw);padding:8px 10px;border-radius:var(--r);background:var(--tx);color:var(--bg);font-size:12px;line-height:1.4;box-shadow:0 4px 14px #0004}
++.al{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;cursor:help}.al .at{font-size:var(--fs-meta);color:var(--mut)}
++.al .tip{display:none;position:absolute;right:0;top:100%;margin-top:4px;z-index:15;min-width:240px;max-width:min(340px,80vw);padding:8px 10px;border-radius:var(--r);background:var(--tx);color:var(--bg);font-size:var(--fs-support);line-height:1.5;box-shadow:0 4px 14px #0004}
+ .al .tip div+div{margin-top:4px}.al:hover .tip,.al:focus .tip,.al.open .tip{display:block}
+ /* Drawers, dialog, toast */
+ .dr{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--bd);transform:translateX(100%);transition:transform .2s;z-index:20;padding:20px;overflow:auto;display:grid;gap:10px;align-content:start;box-shadow:-6px 0 20px #0003}.dr.on{transform:none}
+ .dh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-20px;margin:-20px -20px 0;padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--bd);z-index:2}
+-.dr label{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bottom:3px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+-.fs{font:600 16px var(--fh);margin:6px 0 0;padding-top:12px;border-top:1px solid var(--bd)}.dh+.fs{border:0;padding:0}
+-.er{color:var(--warn);font-size:12px}
++.dr label{font-size:var(--fs-form);font-weight:var(--fw-semi);color:var(--mut);display:block;margin-bottom:6px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
++.fs{font:var(--fw-semi) var(--fs-sub)/var(--lh-head) var(--fb);margin:8px 0 0;padding-top:14px;border-top:1px solid var(--bd)}.dh+.fs{border:0;padding:0}
++.er{color:var(--warn);font-size:var(--fs-support)}
+ .sb{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px;background:var(--bg);border-top:1px solid var(--bd);display:flex;gap:8px}
+-.xb{background:none;border:0;font-size:20px;line-height:1;color:var(--mut);padding:4px 8px;border-radius:var(--r)}.xb:hover{background:var(--pri2);color:var(--tx)}
++.mdt{font-size:var(--fs-section);font-weight:var(--fw-semi);line-height:var(--lh-head)}
++.xb{background:none;border:0;font-size:var(--fs-brand);line-height:1;color:var(--mut);padding:4px 8px;border-radius:var(--r)}.xb:hover{background:var(--pri2);color:var(--tx)}
+ dialog{border:1px solid var(--bd);border-radius:10px;padding:20px;background:var(--card);color:var(--tx);max-width:min(420px,92vw)}dialog::backdrop{background:#0006}.cfb{display:flex;gap:8px;justify-content:flex-end}
+-.ts{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:var(--r);font-size:14px;transition:opacity .2s,transform .2s;z-index:50}
++.ts{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:var(--r);font-size:var(--fs-body);transition:opacity .2s,transform .2s;z-index:50}
+ .ts.on{opacity:1;transform:translate(-50%,0)}.ts.bad{background:var(--warn);color:#fff}
+ /* Customize panel */
+-.seg{display:flex;gap:6px}.seg button{flex:1;padding:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r);font-weight:600}.seg button.on{background:var(--pri);color:var(--btx);border-color:var(--pri)}
++.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r);font-weight:var(--fw-semi)}.seg button.on{background:var(--pri);color:var(--btx);border-color:var(--pri)}
+ .tg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tc{display:grid;gap:8px;text-align:left;padding:10px;border:2px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}.tc.on{border-color:var(--pri)}
+-.tc b{font-size:14px;font-weight:600}.tc small{font-weight:400;font-size:12px;color:var(--mut)}.ck{font-style:normal;font-size:12px;font-weight:600;color:var(--lnk)}
++.tc b{font-size:var(--fs-body);font-weight:var(--fw-semi)}.tc small{font-weight:var(--fw-regular);font-size:var(--fs-support);color:var(--mut)}.ck{font-style:normal;font-size:var(--fs-support);font-weight:var(--fw-semi);color:var(--lnk)}
+ .sw{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--bd)}.sw i{flex:1}
+ .pv{display:grid;gap:4px;padding:6px;border:1px solid;border-radius:6px}.pb{display:flex;justify-content:flex-end;padding:3px 5px;border-radius:4px}.pb i{width:24px;height:8px;border-radius:3px}.pc{height:12px;border:1px solid;border-left-width:3px;border-radius:3px}
+-@media(max-width:800px){.top{padding:10px 14px}.top nav{order:3;width:100%;overflow-x:auto}.act{flex-wrap:wrap}.ph input{width:100%}.ph,main{padding-left:14px;padding-right:14px}.ph h1{font-size:24px}.dt{display:none}.kpi{flex-basis:45%}.dk{grid-template-columns:auto minmax(0,1fr)}.dk .ds{grid-column:1/-1}.vw{margin-left:0}}
++@media(max-width:800px){.top{padding:8px 14px;gap:6px 12px}.top .ghost,.top .pri{padding:8px 12px}.top nav{order:3;width:100%;overflow-x:auto}.act{flex-wrap:wrap}.ph input{width:100%}.ph,main{padding-left:14px;padding-right:14px}.ph h1{font-size:var(--fs-title)}.dt{display:none}.kpi{flex-basis:45%}.dk{grid-template-columns:auto minmax(0,1fr)}.dk .ds{grid-column:1/-1}.vw{margin-left:0}}
+ @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+ @media print{@page{size:landscape;margin:12mm}.top,.ph,.kpis,.fbar,#cs,.dr,.ts,.ac,.dk>input,.dk .ds select,.leg{display:none!important}body{background:#fff}.card{border:0;padding:0}.dk{break-inside:avoid;grid-template-columns:1fr 240px}}
+ /* Sidebar layout + Sessions & Agenda (Mogpog combined design) */
+-body.hs{display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"top top" "sb ph" "sb mn"}
++body.hs{display:grid;grid-template-columns:var(--sbw) minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"top top" "sb ph" "sb mn"}
+ body.hs>.top{grid-area:top}body.hs>.sidebar{grid-area:sb}body.hs>.ph{grid-area:ph}body.hs>main{grid-area:mn;min-width:0}
+ .sidebar{position:sticky;top:var(--hh,58px);align-self:start;height:calc(100vh - var(--hh,58px));overflow:auto;background:var(--card);border-right:1px solid var(--bd);padding:8px 14px 14px;display:flex;flex-direction:column;z-index:9}
+-.nl{font-size:10px;letter-spacing:1.1px;color:var(--mut);font-weight:800;padding:19px 10px 7px}
+-.sidebar nav{display:grid;gap:3px}
+-.sidebar nav a,.sidebar nav button{border:0;background:transparent;color:var(--mut);text-align:left;padding:10px;border-radius:8px;display:flex;align-items:center;gap:11px;font:650 12.5px var(--fb);cursor:pointer;text-decoration:none}
+-.sidebar nav a:hover,.sidebar nav button:hover,.sidebar nav a.on{background:var(--pri2);color:var(--lnk)}.sidebar nav a.on{font-weight:750}
+-.sidebar .ico{width:18px;text-align:center}.sf{margin-top:auto;border-top:1px solid var(--bd);padding:13px 9px 0;color:var(--mut);font-size:10px}
++.nl{font-size:var(--fs-support);letter-spacing:.6px;color:var(--mut);font-weight:var(--fw-bold);padding:20px 10px 8px;line-height:var(--lh-head)}
++.sidebar nav{display:grid;gap:4px}
++.sidebar nav a,.sidebar nav button{border:0;background:transparent;color:var(--mut);text-align:left;padding:12px 10px;border-radius:8px;display:flex;align-items:center;gap:12px;font:var(--fw-medium) var(--fs-nav)/1.35 var(--fb);cursor:pointer;text-decoration:none}
++.sidebar nav a:hover,.sidebar nav button:hover,.sidebar nav a.on{background:var(--pri2);color:var(--lnk)}.sidebar nav a.on{font-weight:var(--fw-semi)}
++.sidebar .ico{width:22px;flex:none;text-align:center}.sf{margin-top:auto;border-top:1px solid var(--bd);padding:14px 9px 0;color:var(--mut);font-size:var(--fs-support);line-height:1.5}
+ .mt{display:none}body.lock .sidebar{display:none}
+-@media(max-width:700px){body.hs{display:block}.mt{display:inline-block}.sidebar{position:fixed;inset:var(--hh,58px) auto 0 0;width:252px;height:auto;transform:translateX(-100%);transition:.2s}.sidebar.open{transform:none}}
++@media(max-width:700px){body.hs{display:block}.mt{display:inline-block}.sidebar{position:fixed;inset:var(--hh,58px) auto 0 0;width:min(var(--sbw),88vw);height:auto;align-self:stretch;overflow-y:auto;transform:translateX(-100%);transition:.2s}.sidebar.open{transform:none}}
+ .sg{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}@media(max-width:900px){.sg{grid-template-columns:1fr}}
+-.si{display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;cursor:pointer;background:var(--card)}.si.on{border-color:var(--pri);background:var(--pri2);box-shadow:inset 3px 0 var(--acc)}
+-.si2{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--bd)}.hl{color:var(--mut);font-size:12px;margin:4px 0 0}
+-#fm{width:min(520px,94vw)}#fm label{display:block;margin:0 0 3px}
++.si{display:flex;justify-content:space-between;gap:8px;padding:12px;border:1px solid var(--bd);border-radius:8px;margin-bottom:6px;cursor:pointer;background:var(--card)}.si.on{border-color:var(--pri);background:var(--pri2);box-shadow:inset 3px 0 var(--acc)}
++.si2{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--bd)}.hl{color:var(--mut);font-size:var(--fs-support);line-height:1.5;margin:4px 0 0}
++#fm{width:min(520px,94vw)}#fm label{display:block;margin:0 0 6px;font-size:var(--fs-form);font-weight:var(--fw-semi)}
+ @media print{body.hs{display:block}.sidebar,.mt,#fm{display:none!important}}
+ 
+ /* Preview alignment: flags, chip grid, reference box, classification radios */
+ main{grid-template-columns:minmax(0,1fr)}
+ .pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+-.fl{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600}
++.fl{display:inline-block;border-radius:4px;padding:2px 10px;font-size:var(--fs-badge);font-weight:var(--fw-semi);line-height:1.5}
+ .fl.o{background:var(--warnbg);color:var(--warn)}.fl.n{background:var(--ambbg);color:var(--amb)}.fl.k{background:var(--okbg);color:var(--ok)}
+ .ref{font-weight:600;white-space:nowrap}.mg{margin-bottom:18px}.pg.one{grid-template-columns:minmax(0,1fr)}
+ .rd{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+-.rd label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:14px;font-weight:500;cursor:pointer}
+-.rd input{width:auto;margin:0;flex:none}.rd label:has(input:checked){border-color:var(--pri);background:var(--pri2);font-weight:600}
++.rd label{display:flex;align-items:center;gap:8px;margin:0;padding:11px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:var(--fs-form);font-weight:var(--fw-medium);cursor:pointer}
++.rd input{width:auto;margin:0;flex:none}.rd label:has(input:checked){border-color:var(--pri);background:var(--pri2);font-weight:var(--fw-semi)}
+ .cr tbody tr{cursor:pointer}
+ 
+ /* Register as a centered modal */
+@@ -129,22 +134,24 @@ main{grid-template-columns:minmax(0,1fr)}
+ #dr{inset:0;margin:auto;width:min(1040px,96vw);height:min(92vh,880px);display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;border:1px solid var(--bd);border-radius:12px;box-shadow:0 24px 70px #0006;transform:scale(.97);opacity:0;pointer-events:none;transition:transform .15s,opacity .15s}
+ #dr.on{transform:none;opacity:1;pointer-events:auto}
+ #dr .dh{position:static;margin:0;padding:14px 20px}
+-#dr .mb{flex:1;overflow:auto;padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;align-content:start}
++#dr .mb{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 28px;align-content:start}
+ #dr .mb section{display:grid;gap:10px;align-content:start;min-width:0}
+ #dr .mb section>.fs:first-child{border:0;padding:0;margin:0}
+-#dr .stw{grid-column:1/-1;display:grid;gap:6px}
++#dr .stw{grid-column:1/-1;display:grid;gap:6px;min-width:0}
++#dr .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
++#dr .mb input,#dr .mb select,#dr .mb textarea{min-width:0;max-width:100%}
+ #dr .sb{position:static;margin:0;padding:12px 20px}
+-@media(max-width:800px){#dr{width:100vw;height:100vh;height:100dvh;border-radius:0}#dr .mb{grid-template-columns:1fr}}
++@media(max-width:800px){#dr{width:100vw;height:100vh;height:100dvh;border-radius:0}#dr .mb{grid-template-columns:minmax(0,1fr)}}
+ /* Status picker */
+-.stb{width:100%;text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r);background:var(--card);color:var(--tx);font:500 14px var(--fb)}
++.stb{width:100%;text-align:left;padding:12px 14px;border:1px solid var(--bd);border-radius:var(--r);background:var(--card);color:var(--tx);font:var(--fw-medium) var(--fs-form)/1.4 var(--fb)}
+ .stb.ph{color:var(--mut)}.stb[aria-expanded=true]{border-color:var(--pri)}
+ .stp{display:flex;gap:0;border:1px solid var(--bd);border-radius:10px;background:var(--card);overflow-x:auto;overflow-y:hidden}
+-.spc{flex:1 0 210px;max-width:290px;border-left:1px solid var(--bd);max-height:340px;overflow:auto;padding:4px 6px 8px}.spc:first-child{border-left:0}
+-.sph{font:600 11px var(--fb);color:var(--mut);padding:8px 8px 4px;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0;background:var(--card)}
+-.spr{display:flex;align-items:stretch;border-radius:6px}.spr:hover,.spr.on{background:var(--pri2)}.spr.sel .spn{font-weight:700;color:var(--lnk);box-shadow:inset 3px 0 var(--acc)}
+-.spn{flex:1;text-align:left;border:0;background:none;color:var(--tx);padding:8px;font:500 13px var(--fb);border-radius:6px}.spn:disabled{opacity:.4;cursor:not-allowed}
+-.spk{border:0;background:none;color:var(--mut);padding:0 10px;font-size:16px;display:flex;align-items:center}button.spk:hover{color:var(--lnk)}
++.spc{flex:1 0 250px;max-width:330px;border-left:1px solid var(--bd);max-height:340px;overflow:auto;padding:4px 6px 8px}.spc:first-child{border-left:0}
++.sph{font:var(--fw-semi) var(--fs-support)/1.4 var(--fb);color:var(--mut);padding:10px 8px 6px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0;background:var(--card)}
++.spr{display:flex;align-items:stretch;border-radius:6px}.spr:hover,.spr.on{background:var(--pri2)}.spr.sel .spn{font-weight:var(--fw-bold);color:var(--lnk);box-shadow:inset 3px 0 var(--acc)}
++.spn{flex:1;text-align:left;border:0;background:none;color:var(--tx);padding:10px 8px;font:var(--fw-medium) var(--fs-form)/1.4 var(--fb);border-radius:6px}.spn:disabled{opacity:.4;cursor:not-allowed}
++.spk{border:0;background:none;color:var(--mut);padding:0 10px;font-size:var(--fs-body);display:flex;align-items:center}button.spk:hover{color:var(--lnk)}
+ /* Dashboard banner and grouped status summary */
+ .hero{background:linear-gradient(100deg,var(--btnh),var(--pri));color:var(--btx);border-radius:14px;padding:22px 28px}
+-.hero h2{margin:0 0 6px;font:700 20px/1.2 var(--fb)}.hero p{margin:0;font-size:14px;line-height:1.5;opacity:.92;max-width:900px}
++.hero h2{margin:0 0 8px;font:var(--fw-bold) var(--fs-section)/var(--lh-head) var(--fb)}.hero p{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);opacity:.95;max-width:900px}
+ .gh.gn td:not(:first-child){text-align:center!important}
+diff --git a/system.js b/system.js
+index 9320906..80b8e44 100644
+--- a/system.js
++++ b/system.js
+@@ -47,7 +47,7 @@ a.href=URL.createObjectURL(new Blob(["\ufeff"+c],{type:"text/csv"}));a.download=
+ // ---- Settings ----
+ const SF=[["office_name","Office name","Office of the Sangguniang Bayan"],["municipality","Municipality","Mogpog"],["province","Province","Marinduque"],["official_email","Official email",""]];
+ async function set(){const{data,error}=await SB.from("sb_settings").select("*");if(error)return fail(error);const s=Object.fromEntries(data.map(x=>[x.key,x.value]));
+-V().innerHTML=`<div class="card" style="margin-bottom:18px"><h2>Office information</h2><div class="g2" style="gap:12px">${SF.map(([k,l,d])=>`<div><label style="font-size:13px;font-weight:600;color:var(--mut)">${l}</label><input id="s_${k}" value="${esc(s[k]??d)}"></div>`).join("")}</div><div class="sb" style="margin-top:14px"><button class="pri" onclick="G.save()">Save settings</button></div></div>
++V().innerHTML=`<div class="card" style="margin-bottom:18px"><h2>Office information</h2><div class="g2" style="gap:12px">${SF.map(([k,l,d])=>`<div><label style="font-size:var(--fs-form);font-weight:var(--fw-semi);color:var(--mut)">${l}</label><input id="s_${k}" value="${esc(s[k]??d)}"></div>`).join("")}</div><div class="sb" style="margin-top:14px"><button class="pri" onclick="G.save()">Save settings</button></div></div>
+ <div class="card"><h2>System preferences</h2>`+tb(["Setting","Value"],[["Date format","Mon-D-YYYY (e.g. Dec-4-2026)"],["Time zone","Philippine Standard Time (UTC+8)"],["Reference numbering","Indorsements: MONTH YEAR-001, ordered by date and time received"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`))+`</div>`}
+ G.save=T(async()=>{const{error}=await SB.from("sb_settings").upsert(SF.map(([k])=>({key:k,value:$("s_"+k).value.trim()})));if(error)throw error;audit("Updated","Settings","Office information");toast("Settings saved")});
+ 
+@@ -55,7 +55,7 @@ G.save=T(async()=>{const{error}=await SB.from("sb_settings").upsert(SF.map(([k])
+ const RL=[["System Administrator","Full system access: users, roles, settings, customization and all registers.","Full Access"],["SB Secretary","Manage records, sessions, agendas, resolutions, ordinances and reports.","Office Management"],["Staff / Encoder","Create records, update permitted fields, attach files, process assigned documents.","Encode & Update"],["Read-Only / Viewer","View registers, sessions and reports without modifying data.","View Only"]];
+ const PM=[["Document registers","Full","Full","Create / Edit","View"],["Sessions & Agenda","Full","Full","Assigned access","View"],["Signed Resolutions / Ordinances","Full","Full","Encode / View","View"],["Settings / Customization","Full","Limited","—","—"],["Roles / User access","Full","View","—","—"],["Audit Trail","Full","View","Own activity","—"]];
+ const rol=async()=>{V().innerHTML=`<p class="mo" style="margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--amb);background:var(--ambbg);color:var(--amb)">Reference only. Roles are not enforced yet: every signed-in user can currently read and edit everything. Enforcing them needs a roles table and role-based database policies.</p>
+-<div class="pipe" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${RL.map(r=>`<div class="card"><h2 style="font-size:16px">${esc(r[0])}</h2><p class="hl" style="font-size:13px">${esc(r[1])}</p><span class="fl k">${esc(r[2])}</span></div>`).join("")}</div>
++<div class="pipe" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${RL.map(r=>`<div class="card"><h2 style="font-size:var(--fs-sub)">${esc(r[0])}</h2><p class="hl">${esc(r[1])}</p><span class="fl k">${esc(r[2])}</span></div>`).join("")}</div>
+ <div class="card"><h2>Role permission matrix</h2>`+tb(["Module","Administrator","SB Secretary","Staff / Encoder","Viewer"],PM.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`))+"</div>"};
+ 
+ start({resolutions:iss,ordinances:iss,audit:aud,settings:set,roles:rol}[P]);
+diff --git a/theme.js b/theme.js
+index 577109a..fbf8b12 100644
+--- a/theme.js
++++ b/theme.js
+@@ -18,7 +18,7 @@ mk("Calm Blue","Soft blue, friendly and professional","E6F0F5","6F9DB8","3F6D89"
+ mk("Harbor Haze","Muted teal, modern and fresh","E8EFF0","718E91","435F63","F4F7F7","FFFFFF"),
+ mk("Eucalyptus Grove","Soft green, serene and balanced","E6F0EB","6F9885","426D59","F3F7F4","FFFFFF")];
+ TH.push({n:"SB Mogpog",d:"Official maroon and gold",sw:["EFEAE5","D4A017","7A1414","F6F5F2","FFFFFF"],L:"EFEAE5 F1E9E7 F3EEEA C8961A F5F6F8 FFFFFF 1D2230 5B6472 D9DDE3 7A1414 FFFFFF 521010 7A1414 7A1414",D:"2A1717 3A2222 321C1C D4A017 1A1010 241616 F2ECEA B9A9A6 3D2A2A A33A3A FFFFFF B84A4A E8A0A0 D4A017"});
+-const SEM={light:{ok:"#1a7f4b",okbg:"#e3f5ec",warn:"#b42318",warnbg:"#fde8e6",amb:"#8a5a00",ambbg:"#fff3d6",c2:"#e0a100",c3:"#1a7f4b"},dark:{ok:"#5cd18f",okbg:"#17382a",warn:"#ff8a80",warnbg:"#4a201d",amb:"#f0c060",ambbg:"#40330f",c2:"#f0c060",c3:"#5cd18f"}};
++const SEM={light:{ok:"#177645",okbg:"#e3f5ec",warn:"#b42318",warnbg:"#fde8e6",amb:"#8a5a00",ambbg:"#fff3d6",c2:"#e0a100",c3:"#1a7f4b"},dark:{ok:"#5cd18f",okbg:"#17382a",warn:"#ff8a80",warnbg:"#4a201d",amb:"#f0c060",ambbg:"#40330f",c2:"#f0c060",c3:"#5cd18f"}};
+ let S={t:TH.length-1,m:"auto"};try{S=Object.assign(S,JSON.parse(localStorage.getItem("sbtheme")||"{}"))}catch(e){}
+ S.t=Math.min(Math.max(+S.t||0,0),TH.length-1);
+ const mq=matchMedia("(prefers-color-scheme: dark)");
