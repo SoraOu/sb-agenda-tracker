@@ -16,7 +16,7 @@ const T=f=>async(...a)=>{try{return await f(...a)}catch(e){toast(e.message||Stri
 const nul=v=>v===""?null:v,splitCm=s=>String(s||"").split(/\s*;\s*/).filter(Boolean);
 
 function ask(title,fields,v={}){return new Promise(res=>{const d=$("fm"),f=$("ff2");
-f.innerHTML=`<h3 style="margin:0 0 10px;font:600 18px var(--fh)">${esc(title)}</h3>`+fields.map(x=>`<div style="margin-bottom:8px"><label>${esc(x.l)}</label>`+(
+f.innerHTML=`<h3 style="margin:0 0 10px;font:var(--fw-semi) var(--fs-sub)/var(--lh-head) var(--fb)">${esc(title)}</h3>`+fields.map(x=>`<div style="margin-bottom:8px"><label>${esc(x.l)}</label>`+(
 x.t=="select"?`<select name="${x.k}">${x.o.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return `<option value="${esc(a)}"${String(a)==String(v[x.k]??"")?" selected":""}>${esc(b)}</option>`}).join("")}</select>`
 :x.t=="multi"?`<div style="max-height:180px;overflow:auto;border:1px solid var(--bd);border-radius:6px;padding:6px">${x.o.map(o=>`<label style="display:flex;gap:6px;font-weight:400"><input type="checkbox" name="${x.k}" value="${esc(o)}"${(v[x.k]||[]).includes(o)?" checked":""}>${esc(o)}</label>`).join("")}</div>`
 :x.t=="area"?`<textarea name="${x.k}" rows="3">${esc(v[x.k]||"")}</textarea>`

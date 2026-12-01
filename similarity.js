@@ -55,15 +55,15 @@ $("sim-mbx").innerHTML=`<h3>Duplicate Detection Audit Trail</h3><div class="sim-
 /* ---------- wiring into app.js ---------- */
 document.head.insertAdjacentHTML("beforeend","<style>"+`
 .sim-mdl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}.sim-mdl.on{display:flex}
-.sim-mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;width:min(780px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}.sim-mb h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--bd);font-size:20px;font-weight:600}
-.sim-mc{padding:16px 20px;overflow:auto;display:grid;gap:12px}.sim-mc label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:3px}.sim-mf{padding:12px 20px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.sim-sm{border:1px solid var(--bd);border-radius:8px;padding:10px;display:grid;gap:4px}.sim-sm small,.sim-gi small{color:var(--mut);font-size:13px}
-.sim-pcs{font-weight:700;padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb);font-size:12px;white-space:nowrap}.sim-pcs.h{background:var(--warnbg);color:var(--warn)}
-.sim-lb{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--pri2);color:var(--lnk);white-space:nowrap}
+.sim-mb{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;width:min(780px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}.sim-mb h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--bd);font-size:var(--fs-section);font-weight:var(--fw-semi);line-height:var(--lh-head)}
+.sim-mc{padding:16px 20px;overflow:auto;display:grid;gap:12px}.sim-mc label{display:block;font-size:var(--fs-form);font-weight:var(--fw-semi);color:var(--mut);margin-bottom:6px}.sim-mf{padding:12px 20px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sim-sm{border:1px solid var(--bd);border-radius:8px;padding:10px;display:grid;gap:4px}.sim-sm small,.sim-gi small{color:var(--mut);font-size:var(--fs-meta)}
+.sim-pcs{font-weight:var(--fw-bold);padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb);font-size:var(--fs-badge);white-space:nowrap}.sim-pcs.h{background:var(--warnbg);color:var(--warn)}
+.sim-lb{display:inline-block;font-size:var(--fs-badge);font-weight:var(--fw-bold);letter-spacing:.02em;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--pri2);color:var(--lnk);white-space:nowrap}
 .sim-gp{display:grid;gap:6px;padding:10px 12px;margin:0 0 10px;background:var(--sec);border-radius:8px}tr.sim-gprow td{background:var(--sec)}
 .sim-gi{border-left:4px solid var(--acc);padding:8px 12px;background:var(--card);border-radius:6px;display:grid;gap:3px}
-.sim-rd label{display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--tx);font-size:14px;padding:4px 0}.sim-rd input{width:16px;height:16px;padding:0;margin-top:3px}
-.sim-ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:13px;color:var(--mut)}
+.sim-rd label{display:flex;gap:8px;align-items:flex-start;font-weight:400;color:var(--tx);font-size:var(--fs-form);padding:6px 0}.sim-rd input{width:16px;height:16px;padding:0;margin-top:3px}
+.sim-ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:var(--fs-meta);color:var(--mut)}
 `+"</style>");
 document.body.insertAdjacentHTML("beforeend",'<div class="sim-mdl" id="sim-md" role="alertdialog" aria-modal="true" aria-label="Similar documents detected"><div class="sim-mb" id="sim-mbx"></div></div>');
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sim-md").classList.contains("on")){const x=$("smx");x?x.click():$("sim-md").classList.remove("on")}});

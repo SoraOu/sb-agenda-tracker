@@ -1,7 +1,7 @@
 // Shared app logic: data, Supabase sync, alerts, rendering, forms. Used by every page.
 // Add/Edit, Customize and Sign-in drawers are shared by every page.
 document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="mt">
-<div class="dh"><b id="mt" style="font-size:17px;font-weight:600">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
+<div class="dh"><b id="mt" class="mdt">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
 <div class="mb">
 <div class="stw"><label>Status</label><input type="hidden" id="fst"><button type="button" id="stb" class="stb" onclick="togSP()" aria-haspopup="listbox" aria-expanded="false"></button><div id="stp" class="stp" hidden></div></div>
 <section><h3 class="fs">Document</h3>
@@ -16,15 +16,15 @@ document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr
 <div><label>Meeting Dates</label><div id="ss" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addSess()" style="margin-top:6px">+ Add meeting date</button></div>
 </section>
 <section><h3 class="fs">Committee report</h3><div id="rl" style="display:grid;gap:8px"></div><button type="button" class="ghost" onclick="addRep()" style="margin-top:6px">+ Add Comm. Report</button>
-<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:12px;color:var(--mut);margin-top:4px"></div></div></section>
+<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:var(--fs-meta);color:var(--mut);margin-top:4px"></div></div></section>
 <section><h3 class="fs">Notes</h3><div><label for="fk">Remarks / next steps</label><textarea id="fk" rows="3"></textarea></div>
-<div style="background:var(--pri2);border-radius:8px;padding:10px;font-size:13px">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div></section>
+<div style="background:var(--pri2);border-radius:8px;padding:12px;font-size:var(--fs-support)">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div></section>
 </div>
 <div class="sb"><button class="pri" onclick="save()">Save</button><button class="ghost" onclick="closeForm()">Cancel</button></div>
 </div>
-<div class="dr" id="tp"><div class="dh"><b style="font-size:17px;font-weight:600">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
+<div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
 <div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
-<div class="dr" id="lg"><b style="font-size:17px;font-weight:600">Staff sign in</b>
+<div class="dr" id="lg"><b class="mdt">Staff sign in</b>
 <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
 <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
 <button class="pri" onclick="login()">Sign in</button></div>
@@ -32,27 +32,19 @@ document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr
 let tt;function toast(m,bad){const t=$("ts");t.textContent=m;t.className="ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>t.className="ts",3500)}
 function ask(m,ok){return new Promise(res=>{const d=$("cf");$("cfm").textContent=m;$("cfy").textContent=ok||"Delete";const f=v=>{d.close();res(v)};$("cfy").onclick=()=>f(true);$("cfn").onclick=()=>f(false);d.oncancel=e=>{e.preventDefault();f(false)};d.showModal()})}
 const GN=["1. Receipt and Initial Processing","2. Legislative Proceedings","3. Action and Decision","4. Compliance and Completion"];
-// Status hierarchy. A string is a status; {s,k} is a status with children k; {h,k} is a non-selectable heading (group) with children k.
+// Status hierarchy. A string is a status; {s,h,k} is a status with a sub-flow headed h.
 const TREE=[["Receipt and Initial Processing",["Received","Received – No Follow-Up Needed","For Follow-Up","Awaiting Supporting Documents","Incomplete Submission","Pending Verification","Returned to Originating Office","Withdrawn by Originating Office"]],
 ["Legislative Proceedings",["For 1st Reading","1st Reading (Session)","For 2nd Reading","2nd Reading / Deliberated","For Further Discussion","Pending Deliberation","For Final Reading","Final Reading (Session)","For Voting"]],
-["Action and Decision",[
- {h:"Initial Action",k:["Pending","For Revision","Revised / Resubmitted","For Approval"]},
- {h:"Decision",k:[
-  {s:"Approved",k:[
-   {h:"Preparation of Resolution and Signing",k:["For Preparation of Resolution","Resolution Prepared","For Signature",
-    {s:"Signed",k:[
-     {h:"Provincial Review of Municipal Ordinances",k:["For Submission to SP","Submitted to SP","Under SP Review","Returned by SP","For Compliance with SP Recommendations","Compliance Submitted to SP","Approved by SP","Disapproved by SP"]}]}]},
-   {h:"Release / Transmittal",k:["For Release / Transmittal","Implemented / Released"]}]},
-  {h:"Other Decision Outcomes",k:["Adopted","Disapproved","Deferred","Tabled","Suspended","Vetoed","Overridden","Returned for Reconsideration"]}]}]],
+["Action and Decision",["Pending","For Revision","Revised / Resubmitted","For Approval",
+ {s:"Approved",h:"Preparation of Resolution and Signing",k:["For Preparation of Resolution","Resolution Prepared","For Signature",
+  {s:"Signed",h:"Provincial Review of Municipal Ordinances",k:["For Submission to SP","Submitted to SP","Under SP Review","Returned by SP","For Compliance with SP Recommendations","Compliance Submitted to SP","Approved by SP","Disapproved by SP"]},
+  "For Release / Transmittal","Implemented / Released"]},
+ "Adopted","Disapproved","Deferred","Tabled","Suspended","Vetoed","Overridden","Returned for Reconsideration"]],
 ["Compliance and Completion",["For Publication / Posting","For Compliance","Compliance Submitted","Completed / Filed","Archived","Repealed","Superseded by New Issuance"]]];
-const ST=[],GOF={},KIDS={},HOF={};
-function walkT(items,g,d,path){items.forEach(it=>{if(typeof it=="string"){ST.push(it);GOF[it]={g,d,path};return}
-const n=it.s||it.h;if(it.s){ST.push(n);GOF[n]={g,d,path}}else HOF[n]={g,d,path};
-if(it.k){KIDS[n]={h:n,items:it.k.map(x=>typeof x=="string"?x:(x.s||x.h))};walkT(it.k,g,d+1,[...path,n])}})}
+const ST=[],GOF={},KIDS={};
+function walkT(items,g,d,path){items.forEach(it=>{const s=typeof it=="string"?it:it.s;ST.push(s);GOF[s]={g,d,path};if(typeof it!="string"){KIDS[s]={h:it.h,items:it.k.map(x=>typeof x=="string"?x:x.s)};walkT(it.k,g,d+1,[...path,s])}})}
 TREE.forEach((t,g)=>walkT(t[1],g,0,[]));
-// Display rows per stage in tree order (headings included): [{n:name,d:depth,h:isHeading}]
-const FL=TREE.map(t=>{const a=[];(function w(it,d){it.forEach(x=>{const n=typeof x=="string"?x:(x.s||x.h);a.push({n,d,h:!!HOF[n]});if(x.k)w(x.k,d+1)})})(t[1],0);return a});
-const descT=s=>KIDS[s]?KIDS[s].items.flatMap(x=>[...(HOF[x]?[]:[x]),...descT(x)]):[];
+const descT=s=>KIDS[s]?KIDS[s].items.flatMap(x=>[x,...descT(x)]):[];
 const CM=["En Banc","Finance, Budget and Appropriations","Housing and Land Use","Barangay Affairs & Boundary Disputes","Good Government, Public Ethics and Accountability","Rules, Resolutions and Ordinances","Health, Sanitation and Nutrition","Transportation","Infrastructure and Public Works","Peace and Order, Security and Human Rights","Education, Culture and Arts","Agriculture, Trade and Industry","Cooperatives","Ways and Means","Women, Family and Social Services","Youth and Sports Development","Environmental Protection and Natural Resources","Tourism","Local Economic Enterprises (Waterworks, Market, Slaughterhouse & Cemetery)","Project Monitoring & Oversight","Games and Amusement","Communication and Information Technology","Disaster Preparedness and Resiliency","MTFRB"];
 const TYG=[["1. Legislative Documents",["Proposed Ordinance","Proposed Resolution","Appropriation Ordinance","Supplemental Appropriation Ordinance","Committee Report","Legislative Proposal"]],
 ["2. Correspondence and Communications",["Letter","Request Letter","Endorsement Letter","Invitation","Memorandum","Notice","Complaint or Petition"]],
@@ -71,7 +63,7 @@ const APPRFAM=["Approved",...descT("Approved")],APPR=[...APPRFAM,"Adopted","Over
 const POSTSET=[...APPR,"For Publication / Posting","For Compliance","Compliance Submitted"].filter(s=>!FINAL.includes(s));
 // Approvals dated before this day count as complete (no post-approval clock), so old Approved records do not all turn overdue at once.
 const POST_FROM="2026-11-29";
-const SPSET=KIDS["Provincial Review of Municipal Ordinances"].items,PREPSET=["For Preparation of Resolution","Resolution Prepared"];
+const SPSET=KIDS["Signed"].items,PREPSET=["For Preparation of Resolution","Resolution Prepared"];
 // Types that go through Provincial (SP) review. Edit this list if your office routes other types to the SP.
 const SPT=["Proposed Ordinance","Appropriation Ordinance","Supplemental Appropriation Ordinance","Annual Budget","Supplemental Budget"];
 const canUse=(s,t)=>SPSET.includes(s)?SPT.includes(t):PREPSET.includes(s)?/Resolution/.test(t||""):true;
@@ -195,10 +187,8 @@ return `<tr><td style="white-space:nowrap"><div style="display:flex;align-items:
 </tr>`}).join(""):`<tr><td colspan="14" class="empty">No measures found.</td></tr>`;
 $("dk").innerHTML=rows.length?rows.map(r=>{const X=alx(r),a=X.a,cl=alCls(a),tip=X.why.length?X.why.join(" "):a,ss=(r.sessions||[]).map(fmtDate).join(", ");
 return `<article class="dk ${cl?"k"+cl:""}"><input type="checkbox" aria-label="Select" ${sel.has(r.id)?"checked":""} onchange="selOne(${r.id},this.checked)"><div class="dm"><h3>${r.no?`<b>${esc(r.no)}</b> `:""}${esc(r.title)}</h3>${[["Committee",cms(r).map(x=>esc(x)).join("; ")],["From",esc(r.author)],["Type",esc(r.type)]].map(([k,v])=>`<p><span class="lb">${k}:</span> ${v||"–"}</p>`).join("")}<p><span class="lb">Received:</span> ${esc(fmtDate(r.filed))||"–"}${r.mayor?`<span class="gap"></span><span class="lb">Approved:</span> ${esc(fmtDate(r.mayor))}`:""}</p><p><span class="lb">Meetings:</span> ${esc(ss)||"–"}</p><p><span class="lb">Committee Report No.:</span> ${repI(r)||"–"}</p><p><span class="lb">Remarks:</span> <b>${esc(r.remarks)||"–"}</b></p></div><div class="ds"><select aria-label="Status" onchange="setStatus(${r.id},this.value)">${stOpts(r)}</select>${brh("In pipeline",dp(r),dls(r)===null||isPost(r))}${isPost(r)?brh("Since approval",dpa(r)):brh("Since meeting",dls(r))}${alH(X,a,cl,tip)}<div class="ac"><button onclick="openForm(${r.id})">Edit</button><button class="d" onclick="del(${r.id})">Delete</button></div></div></article>`}).join(""):`<p class="empty">No agenda items match these filters.</p>`}
-function stOpts(r){const cur=r.status,t=r.type,nb=d=>"\u00A0\u00A0".repeat(d);let h=cur&&!GOF[cur]?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:"";
-TREE.forEach((tr,g)=>{const L=FL[g],ok=x=>!x.h&&(x.n==cur||canUse(x.n,t));
-const o=L.filter((x,i)=>{if(!x.h)return ok(x);for(let j=i+1;j<L.length&&L[j].d>x.d;j++)if(ok(L[j]))return true;return false});
-if(o.length)h+=`<optgroup label="${esc(GN[g])}">${o.map(x=>x.h?`<option disabled>${nb(x.d)}${esc(x.n)}</option>`:`<option value="${esc(x.n)}"${x.n==cur?" selected":""}>${nb(x.d)}${x.d?"\u203A ":""}${esc(x.n)}</option>`).join("")}</optgroup>`});return h}
+function stOpts(r){const cur=r.status,t=r.type;let h=cur&&!GOF[cur]?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:"";
+TREE.forEach((tr,g)=>{const o=ST.filter(s=>GOF[s].g==g&&(s==cur||canUse(s,t)));if(o.length)h+=`<optgroup label="${esc(GN[g])}">${o.map(s=>`<option value="${esc(s)}"${s==cur?" selected":""}>${"\u00A0\u00A0".repeat(GOF[s].d)}${GOF[s].d?"\u203A ":""}${esc(s)}</option>`).join("")}</optgroup>`});return h}
 function setStatus(id,s){const r=data.find(x=>x.id==id);if(!r)return;const was=r.status;r.status=s;r.stageDate=today();
 if(APPR.includes(s)){if(!r.mayor)r.mayor=today()}else if(APPR.includes(was))r.mayor="";
 audit("Status Changed",r.no||"",r.title+" → "+s);render();sync(r).then(ok=>{if(!ok)load()})}
@@ -242,14 +232,14 @@ const stLabel=s=>{if(!s)return"Select a status";const o=GOF[s];return o?GN[o.g].
 function drawStb(){const v=$("fst").value;$("stb").textContent=stLabel(v)+"  ▾";$("stb").classList.toggle("ph",!v)}
 function togSP(){const p=$("stp");if(p.hidden){const o=GOF[$("fst").value];SPATH=o?[o.g,...o.path]:[];drawSP();p.hidden=false}else p.hidden=true;$("stb").setAttribute("aria-expanded",String(!p.hidden))}
 function drawSP(){const cur=$("fst").value,type=$("fy").value;
-const row=s=>{const hd=!!HOF[s],ok=hd||canUse(s,type)||s==cur,k=!!KIDS[s];return `<div class="spr${s==cur?" sel":""}${SPATH.includes(s)?" on":""}"><button type="button" class="spn${hd?" hd":""}" ${ok?"":'disabled title="Not available for this document type"'} onclick='${hd?"openK":"pickS"}(${jq(s)})' onmouseenter='hovS(${jq(s)})'>${esc(s)}</button>${k?`<button type="button" class="spk" aria-label="Show ${esc(s)} sub-steps" onclick='openK(${jq(s)})'>›</button>`:""}</div>`};
+const row=s=>{const ok=canUse(s,type)||s==cur,k=!!KIDS[s];return `<div class="spr${s==cur?" sel":""}${SPATH.includes(s)?" on":""}"><button type="button" class="spn" ${ok?"":'disabled title="Not available for this document type"'} onclick='pickS(${jq(s)})' onmouseenter='hovS(${jq(s)})'>${esc(s)}</button>${k?`<button type="button" class="spk" aria-label="Show ${esc(s)} sub-steps" onclick='openK(${jq(s)})'>›</button>`:""}</div>`};
 const col=(h,b)=>`<div class="spc"><div class="sph">${esc(h)}</div>${b}</div>`;
 let h=col("Stage",GN.map((n,g)=>`<div class="spr${SPATH[0]===g?" on":""}"><button type="button" class="spn" onclick="selG(${g})" onmouseenter="selG(${g})">${esc(n)}</button><span class="spk">›</span></div>`).join(""));
-if(SPATH[0]!==undefined){h+=col(GN[SPATH[0]],TREE[SPATH[0]][1].map(x=>row(typeof x=="string"?x:(x.s||x.h))).join(""));
+if(SPATH[0]!==undefined){h+=col(GN[SPATH[0]],TREE[SPATH[0]][1].map(x=>row(typeof x=="string"?x:x.s)).join(""));
 for(let i=1;i<SPATH.length;i++)if(KIDS[SPATH[i]])h+=col(KIDS[SPATH[i]].h,KIDS[SPATH[i]].items.map(row).join(""))}
 $("stp").innerHTML=h}
 function selG(g){if(SPATH.length==1&&SPATH[0]===g)return;SPATH=[g];drawSP()}
-function setPath(s,open){const o=GOF[s]||HOF[s],p=[o.g,...o.path];if(open&&KIDS[s])p.push(s);if(p.join("|")===SPATH.join("|"))return;SPATH=p;drawSP()}
+function setPath(s,open){const o=GOF[s],p=[o.g,...o.path];if(open&&KIDS[s])p.push(s);if(p.join("|")===SPATH.join("|"))return;SPATH=p;drawSP()}
 function hovS(s){if(matchMedia("(hover:hover)").matches)setPath(s,true)}
 function openK(s){setPath(s,true)}
 function pickS(s){$("fst").value=s;if(APPR.includes(s)&&!$("fm").value)$("fm").value=today();$("stp").hidden=true;$("stb").setAttribute("aria-expanded","false");drawStb()}
