@@ -173,7 +173,7 @@ const gchip=g=>{const n=gcnt(g),o=god(g);return `<button type="button" class="pl
 $("cs").innerHTML=`<div class="gr"><h3>Stage</h3><div class="gc">${[0,1,2,3].map(gchip).join("")}</div></div>`+(F.g!==""?`<div class="gr"><h3>${esc(GN[F.g])}</h3><div class="gc">${ST.filter(s=>GOF[s].g==F.g&&cd(r=>r.status==s)>0).map(chip).join("")||'<span class="hl">No records in this stage.</span>'}</div></div>`:"");
 $("fcm").innerHTML='<option value="">All committees</option>'+CMS.map(m=>`<option ${m==F.cm?"selected":""}>${esc(m)}</option>`).join("");
 $("fod").checked=F.od;$("tbw").hidden=VW=="docket";$("dk").hidden=VW!="docket";$("vd").classList.toggle("on",VW=="docket");$("vt").classList.toggle("on",VW!="docket");
-const q=$("q").value.toLowerCase();
+const q=($("q")||{value:""}).value.toLowerCase();
 const rows=dS.filter(r=>(F.g===""||(GOF[r.status]&&GOF[r.status].g===F.g))&&(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")).toLowerCase().includes(q)))
 .sort((x,y)=>{const a=val(x,sort.k),b=val(y,sort.k);return (a>b?1:a<b?-1:0)*sort.d});
 curRows=rows;for(const id of [...sel])if(!data.some(d=>d.id==id))sel.delete(id);
