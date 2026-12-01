@@ -1,30 +1,44 @@
 // Shared app logic: data, Supabase sync, alerts, rendering, forms. Used by every page.
 // Add/Edit, Customize and Sign-in drawers are shared by every page.
+const IC={doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',route:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5H5v5.3M12 11.5h7v5.3"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/>',rep:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',note:'<path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/>',plus:'<path d="M12 5v14M5 12h14"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',save:'<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[n]}</svg>`;
 document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="mt">
 <div class="dh"><b id="mt" class="mdt">Add agenda</b><button type="button" class="xb" onclick="closeForm()" aria-label="Close">&#10005;</button></div>
-<div class="mb">
-<div class="stw"><label>Status</label><input type="hidden" id="fst"><button type="button" id="stb" class="stb" onclick="togSP()" aria-haspopup="listbox" aria-expanded="false"></button><div id="stp" class="stp" hidden></div></div>
-<section><div class="dbox"><h3 class="fs">Document</h3>
-<div><label class="dl">Document classification</label><div class="rd" id="cls" role="radiogroup" aria-label="Document classification"></div></div>
-<hr class="dsep">
-<div class="tdw"><label class="dl" for="fys">Type of Document</label>
+<div class="mb"><div class="fgrid">
+<section class="fsec" aria-labelledby="h1"><h3 class="fh" id="h1">${ic("doc")}<span>1. Document Details</span></h3><div class="fb">
+<div class="fld"><span class="lbl" id="lcls">Document Classification</span><div class="rd" id="cls" role="radiogroup" aria-labelledby="lcls"></div></div>
+<div class="fld tdw"><label for="fys">Type of Document</label>
 <div class="tdr"><input type="hidden" id="fy"><input id="fys" class="tds" type="text" placeholder="Search document type..." autocomplete="off" aria-label="Search document type" oninput="tdType()" onkeydown="tdKey(event)"><button type="button" class="tdb" id="tdb" aria-label="Browse document types" aria-expanded="false" aria-controls="tdp" onclick="tdToggle()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button></div>
 <div class="tdp" id="tdp" hidden></div>
-<input id="fo" placeholder="Specify other document type" hidden style="margin-top:8px"></div></div>
-<div><label for="ft">Title / subject</label><textarea id="ft" rows="3"></textarea><small class="er" id="fte" hidden>Enter a title before saving.</small></div>
-<div><label id="lfa">From</label><input id="fa"></div>
-<div><label for="ffl">File link</label><input id="ffl" type="url" placeholder="https://… (Drive, OneDrive, etc.)"></div>
-</section>
-<section><h3 class="fs">Routing</h3><div><label>Committee(s)</label><div id="cl" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addCom()" style="margin-top:6px">+ Add committee</button></div>
-<h3 class="fs">Dates</h3><div class="g2"><div><label>Date received</label><input type="date" id="fd"><label for="ftr" style="margin-top:8px">Time received</label><input type="time" id="ftr"></div><div><label>Approval date</label><input type="date" id="fm"></div></div>
-<div><label>Meeting Dates</label><div id="ss" style="display:grid;gap:6px"></div><button type="button" class="ghost" onclick="addSess()" style="margin-top:6px">+ Add meeting date</button></div>
-</section>
-<section><h3 class="fs">Committee report</h3><div id="rl" style="display:grid;gap:8px"></div><button type="button" class="ghost" onclick="addRep()" style="margin-top:6px">+ Add Comm. Report</button>
-<div id="fup"><label>Committee report file</label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" style="font-size:var(--fs-meta);color:var(--mut);margin-top:4px"></div></div></section>
-<section><h3 class="fs">Notes</h3><div><label for="fk">Remarks / next steps</label><textarea id="fk" rows="3"></textarea></div>
-<div style="background:var(--pri2);border-radius:8px;padding:12px;font-size:var(--fs-support)">Reference no.: <b id="fref">–</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div></section>
-</div>
-<div class="sb"><button class="pri" onclick="save()">Save</button><button class="ghost" onclick="closeForm()">Cancel</button></div>
+<input id="fo" placeholder="Specify other document type" hidden style="margin-top:8px"></div>
+<div class="fld"><label for="ft">Title / Subject</label><textarea id="ft" rows="2" placeholder="Enter the document title or agenda subject\u2026" aria-describedby="fte"></textarea><small class="er" id="fte" role="alert" hidden>Enter a title before saving.</small></div>
+<div class="fld"><label for="ffl">File Link <span class="opt">Optional</span></label><div class="ifld"><input id="ffl" type="url" placeholder="Paste Google Drive, OneDrive, or other file link">${ic("link")}</div></div>
+</div></section>
+<section class="fsec" aria-labelledby="h2"><h3 class="fh" id="h2">${ic("route")}<span>2. Routing</span></h3><div class="fb">
+<div class="fld"><label id="lfa" for="fa">From</label><input id="fa" placeholder="Originating office / person" autocomplete="off"></div>
+<div class="fld stw"><label id="lst" for="stb">Status</label><input type="hidden" id="fst"><button type="button" id="stb" class="stb" onclick="togSP()" aria-haspopup="listbox" aria-expanded="false" aria-controls="stp"></button><div id="stp" class="stp" hidden></div><p class="hl">Pick a stage, then a status. Use the arrow to open sub-steps.</p></div>
+<div class="fld"><span class="lbl" id="lcm">Committee(s)</span><div id="cl" class="stk" role="group" aria-labelledby="lcm"></div></div>
+<div><button type="button" class="ghost bic" onclick="addCom()">${ic("plus")}Add Committee</button></div>
+<div class="refbox">Reference no.: <b id="fref">\u2013</b><p class="hl">Legislative register only (Indorsement and Others). Format MONTH YEAR-001, ordered by date and time received; later numbers shift if an earlier-received record is added.</p></div>
+</div></section>
+<section class="fsec" aria-labelledby="h3"><h3 class="fh" id="h3">${ic("cal")}<span>3. Dates</span></h3><div class="fb">
+<div class="two2"><div class="fld"><label for="fd">Date Received</label><input type="date" id="fd"></div><div class="fld"><label for="ftr">Time Received</label><input type="time" id="ftr"></div></div>
+<div class="fld"><label for="fm">Approval Date <span class="opt">Optional until approved</span></label><input type="date" id="fm"></div>
+</div></section>
+<section class="fsec" aria-labelledby="h4"><h3 class="fh" id="h4">${ic("users")}<span>4. Meeting Dates</span></h3><div class="fb">
+<div id="ss" class="stk" aria-live="polite"></div>
+<div><button type="button" class="ghost bic" onclick="addSess()">${ic("plus")}Add Meeting Date</button></div>
+</div></section>
+<section class="fsec" aria-labelledby="h5"><h3 class="fh" id="h5">${ic("rep")}<span>5. Committee Report</span></h3><div class="fb">
+<div id="rl" class="stk"></div>
+<div><button type="button" class="ghost bic" onclick="addRep()">${ic("plus")}Add Another Report</button></div>
+<div id="fup" class="fld"><label for="ff">Report File <span class="opt">Optional</span></label><input type="file" id="ff" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"><div id="fcur" class="hl"></div></div>
+</div></section>
+<section class="fsec" aria-labelledby="h6"><h3 class="fh" id="h6">${ic("note")}<span>6. Notes</span></h3><div class="fb">
+<div class="fld grow"><label for="fk">Remarks / Next Steps <span class="opt">Optional</span></label><textarea id="fk" rows="3" placeholder="Enter additional remarks or relevant information\u2026"></textarea></div>
+</div></section>
+</div></div>
+<div class="sb"><button class="ghost" onclick="closeForm()">Cancel</button><button class="pri bic" onclick="save()">${ic("save")}Save Agenda</button></div>
 </div>
 <div class="dr" id="tp"><div class="dh"><b class="mdt">Customize appearance</b><button type="button" class="xb" onclick="closeTP()" aria-label="Close">&#10005;</button></div>
 <div id="tpb" style="display:grid;gap:12px"></div><button class="ghost" onclick="closeTP()">Close</button></div>
@@ -251,8 +265,10 @@ addEventListener("keydown",e=>{if(e.key!=="Escape"||!$("dr").classList.contains(
 // ---- Status picker: stage > status > sub-flow columns. Click selects; the arrow (or hover on desktop) opens a sub-flow.
 let SPATH=[];
 const stLabel=s=>{if(!s)return"Select a status";const o=GOF[s];return o?GN[o.g].replace(/^\d+\.\s*/,"")+" › "+[...o.path,s].join(" › "):s};
-function drawStb(){const v=$("fst").value;$("stb").textContent=stLabel(v)+"  ▾";$("stb").classList.toggle("ph",!v)}
-function togSP(){const p=$("stp");if(p.hidden){const o=GOF[$("fst").value];SPATH=o?[o.g,...o.path]:[];drawSP();p.hidden=false}else p.hidden=true;$("stb").setAttribute("aria-expanded",String(!p.hidden))}
+function drawStb(){const v=$("fst").value;$("stb").textContent=stLabel(v);$("stb").classList.toggle("ph",!v)}
+function togSP(){const p=$("stp");if(p.hidden){const o=GOF[$("fst").value];SPATH=o?[o.g,...o.path]:[];drawSP();posSP();p.hidden=false;p.scrollIntoView({block:"nearest"})}else p.hidden=true;$("stb").setAttribute("aria-expanded",String(!p.hidden))}
+function posSP(){const b=$("stb"),mb=b.closest(".mb");$("stp").style.top=(b.getBoundingClientRect().bottom-mb.getBoundingClientRect().top+mb.scrollTop+6)+"px"}
+addEventListener("mousedown",e=>{const p=$("stp");if(p&&!p.hidden&&!p.contains(e.target)&&!$("stb").contains(e.target)){p.hidden=true;$("stb").setAttribute("aria-expanded","false")}});
 function drawSP(){const cur=$("fst").value,type=$("fy").value;
 const row=s=>{const ok=canUse(s,type)||s==cur,k=!!KIDS[s];return `<div class="spr${s==cur?" sel":""}${SPATH.includes(s)?" on":""}"><button type="button" class="spn" ${ok?"":'disabled title="Not available for this document type"'} onclick='pickS(${jq(s)})' onmouseenter='hovS(${jq(s)})'>${esc(s)}</button>${k?`<button type="button" class="spk" aria-label="Show ${esc(s)} sub-steps" onclick='openK(${jq(s)})'>›</button>`:""}</div>`};
 const col=(h,b)=>`<div class="spc"><div class="sph">${esc(h)}</div>${b}</div>`;
@@ -286,15 +302,15 @@ const ch=renum();const ok=await sync(r);if(ok)for(const x of ch)if(x!==r)await s
 if(ok){if(up&&prev&&prev.id!==up.id&&SB)SB.storage.from("reports").remove([prev.id])}
 else{if(up&&SB)SB.storage.from("reports").remove([up.id]);load()}
 }finally{saving=false}}
-function drawCom(){$("cl").innerHTML=coms.map((c,i)=>`<div style="display:flex;gap:6px"><select onchange="coms[${i}]=this.value">${(CM.includes(c)?CM:[c,...CM]).map(m=>`<option ${m==c?"selected":""}>${esc(m)}</option>`).join("")}</select>${coms.length>1?`<button type="button" class="ghost" onclick="coms.splice(${i},1);drawCom()">✕</button>`:""}</div>`).join("")}
+function drawCom(){$("cl").innerHTML=coms.map((c,i)=>`<div class="crow"><select aria-label="Committee ${i+1}" onchange="coms[${i}]=this.value">${(CM.includes(c)?CM:[c,...CM]).map(m=>`<option ${m==c?"selected":""}>${esc(m)}</option>`).join("")}</select>${coms.length>1?`<button type="button" class="ghost ix" onclick="coms.splice(${i},1);drawCom()" aria-label="Remove committee ${i+1}" title="Remove">\u2715</button>`:""}</div>`).join("")}
 function addCom(){const n=CM.find(m=>!coms.includes(m));if(n){coms.push(n);drawCom()}}
 function repList(r){return r.reports&&r.reports.length?r.reports:(r.report||r.reportLink?[{no:r.report||"",link:r.reportLink||""}]:[])}
 function repLine(x,w){const l=x.link&&/^https?:\/\//i.test(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${w?"link":"Link"}</a>`:"";return x.no?esc(x.no)+(l?" ("+l+")":""):l}
 function rep(r){const a=repList(r).map(x=>repLine(x)).filter(Boolean);if(r.reportFile)a.push(`<a href="#" onclick="openFile('${esc(r.reportFile.id)}');return false">${esc(r.reportFile.name)}</a>`);return a.join("<br>")||"–"}
 function repI(r){const a=repList(r).map(x=>repLine(x,1)).filter(Boolean);if(r.reportFile)a.push(`(<a href="#" onclick="openFile('${esc(r.reportFile.id)}');return false">${esc(r.reportFile.name)}</a>)`);return a.join(", ")}
-function drawRep(){$("rl").innerHTML=reps.map((x,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:end"><div><label>Committee report no.</label><input value="${esc(x.no)}" placeholder="CR-2026-04" oninput="reps[${i}].no=this.value"></div><div><label>Link</label><input type="url" value="${esc(x.link)}" placeholder="https://…" oninput="reps[${i}].link=this.value"></div><button type="button" class="ghost" onclick="reps.splice(${i},1);drawRep()" aria-label="Remove committee report">✕</button></div>`).join("")||'<small style="color:var(--mut)">No committee reports yet</small>'}
+function drawRep(){$("rl").innerHTML=reps.map((x,i)=>`<div class="rrow"><div class="two2"><div class="fld"><label for="rn${i}">Committee Report No.</label><input id="rn${i}" value="${esc(x.no)}" placeholder="CR-2026-04" oninput="reps[${i}].no=this.value"></div><div class="fld"><label for="rk${i}">Committee Report Link</label><input id="rk${i}" type="url" value="${esc(x.link)}" placeholder="Paste file link" oninput="reps[${i}].link=this.value"></div></div>${reps.length>1?`<button type="button" class="ghost sm rm" onclick="reps.splice(${i},1);drawRep()" aria-label="Remove committee report ${i+1}">Remove report ${i+1}</button>`:""}</div>`).join("")}
 function addRep(){reps.push({no:"",link:""});drawRep()}
-function drawSess(){$("ss").innerHTML=sess.map((d,i)=>`<div style="display:flex;gap:6px"><input type="date" value="${esc(d)}" onchange="sess[${i}]=this.value"><button type="button" class="ghost" onclick="sess.splice(${i},1);drawSess()">✕</button></div>`).join("")||'<small style="color:var(--mut)">No meeting dates yet</small>'}
+function drawSess(){$("ss").innerHTML=sess.map((d,i)=>`<div class="crow"><input type="date" aria-label="Meeting date ${i+1}" value="${esc(d)}" onchange="sess[${i}]=this.value"><button type="button" class="ghost ix" onclick="sess.splice(${i},1);drawSess()" aria-label="Remove meeting date ${i+1}" title="Remove">\u2715</button></div>`).join("")||`<div class="einfo">${ic("info")}<span>No meeting dates added yet.</span></div>`}
 function addSess(){sess.push(today());drawSess()}
 function werr(e){toast("Could not save: "+((e&&e.message)||"you do not have permission to edit."),1)}
 const CFG=typeof SB_CONFIG!=="undefined"?SB_CONFIG:null;
