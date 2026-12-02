@@ -57,7 +57,7 @@ const TREE=[["Receipt and Initial Processing",["Received","Received – No Follo
  {s:"Approved",h:"Preparation of Resolution and Signing",k:["For Preparation of Resolution","Resolution Prepared","For Signature",
   {s:"Signed",h:"Provincial Review of Municipal Ordinances",k:["For Submission to SP","Submitted to SP","Under SP Review","Returned by SP","For Compliance with SP Recommendations","Compliance Submitted to SP","Approved by SP","Disapproved by SP"]},
   "For Release / Transmittal","Implemented / Released"]},
- "Adopted","Disapproved","Deferred","Tabled","Suspended","Vetoed","Overridden","Returned for Reconsideration"]],
+ "Adopted","Disapproved","Deferred","Unfinished","Tabled","Suspended","Vetoed","Overridden","Returned for Reconsideration"]],
 ["Compliance and Completion",["For Publication / Posting","For Compliance","Compliance Submitted","Completed / Filed","Archived","Repealed","Superseded by New Issuance"]]];
 const ST=[],GOF={},KIDS={};
 function walkT(items,g,d,path){items.forEach(it=>{const s=typeof it=="string"?it:it.s;ST.push(s);GOF[s]={g,d,path};if(typeof it!="string"){KIDS[s]={h:it.h,items:it.k.map(x=>typeof x=="string"?x:x.s)};walkT(it.k,g,d+1,[...path,s])}})}
