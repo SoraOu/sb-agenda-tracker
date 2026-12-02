@@ -210,3 +210,13 @@ main{grid-template-columns:minmax(0,1fr)}
 .tdh:hover,.tdo:hover{background:var(--pri2)}.tdo.sel{background:var(--pri2);font-weight:var(--fw-semi)}
 .tdc:last-child>.tdh:not(.on){border-bottom:0}.tdn{padding:14px 16px;color:var(--mut)}
 @media(max-width:480px){.dbox{padding:14px}#cls label{padding:12px}}
+.sbar{position:relative;margin:0 0 16px}
+.sbar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.sbar input{padding:12px 44px 12px 42px;font-size:var(--fs-form)}
+.sbar input::placeholder{color:var(--mut)}
+.sbar input::-webkit-search-cancel-button{display:none}
+.sbar input:hover{border-color:#b9bfc9}
+.sbar input:focus{outline:0;border-color:var(--ring);box-shadow:0 0 0 3px var(--pri2)}
+.sbar .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
+.sbar .x:hover{background:var(--pri2);color:var(--pri)}
+.sbar input:placeholder-shown~.x{display:none}

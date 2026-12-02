@@ -195,7 +195,7 @@ $("cs").innerHTML=`<div class="gr"><h3>Stage</h3><div class="gc">${[0,1,2,3].map
 $("fcm").innerHTML='<option value="">All committees</option>'+CMS.map(m=>`<option ${m==F.cm?"selected":""}>${esc(m)}</option>`).join("");
 $("fod").checked=F.od;$("tbw").hidden=VW=="docket";$("dk").hidden=VW!="docket";$("vd").classList.toggle("on",VW=="docket");$("vt").classList.toggle("on",VW!="docket");
 const q=($("q")||{value:""}).value.toLowerCase();
-const rows=dS.filter(r=>(F.g===""||(GOF[r.status]&&GOF[r.status].g===F.g))&&(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")).toLowerCase().includes(q)))
+const rows=dS.filter(r=>(F.g===""||(GOF[r.status]&&GOF[r.status].g===F.g))&&(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")+" "+(r.type||"")+" "+(r.status||"")+" "+cms(r).join(" ")+" "+(r.remarks||"")).toLowerCase().includes(q)))
 .sort((x,y)=>{const a=val(x,sort.k),b=val(y,sort.k);return (a>b?1:a<b?-1:0)*sort.d});
 curRows=rows;for(const id of [...sel])if(!data.some(d=>d.id==id))sel.delete(id);
 $("bd").hidden=!sel.size;$("bd").textContent="Delete selected ("+sel.size+")";$("sa").checked=!!rows.length&&rows.every(r=>sel.has(r.id));
@@ -216,16 +216,17 @@ audit("Status Changed",r.no||"",r.title+" → "+s);render();sync(r).then(ok=>{if
 function selOne(id,on){on?sel.add(id):sel.delete(id);render()}
 function selAll(on){curRows.forEach(r=>on?sel.add(r.id):sel.delete(r.id));render()}
 async function delSel(){const n=sel.size;if(!n||!await ask("Delete "+n+" selected agenda item"+(n>1?"s":"")+"? This cannot be undone."))return;
-const ids=[...sel],rs=data.filter(x=>sel.has(x.id));rs.forEach(r=>audit("Deleted",r.no||"",r.title));data=data.filter(x=>!sel.has(x.id));sel.clear();render();toast("Deleted");if(!col)return;
+const ids=[...sel],rs=data.filter(x=>sel.has(x.id));rs.forEach(r=>audit("Deleted",r.no||"",r.title));data=data.filter(x=>!sel.has(x.id));sel.clear();const ch=renum();render();toast("Deleted"+(ch.length?" · "+ch.length+" reference no. renumbered":""));if(!col)return;
 SB.from("measures").delete().in("id",ids).select().then(async({data:d,error})=>{
 if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load();return}
-if(d.length<ids.length)load();
+if(d.length<ids.length)load();else for(const x of ch)await sync(x);
 const gone=new Set(d.map(x=>x.id));
 for(const r of rs)if(gone.has(r.id)){if(r.reportFile)await SB.storage.from("reports").remove([r.reportFile.id]);await wipeFiles(r.id)}})}
 async function del(id){if(!await ask("Delete this agenda item? This cannot be undone."))return;const r=data.find(x=>x.id==id);if(!r)return;audit("Deleted",r.no||"",r.title);
-data=data.filter(x=>x.id!=id);render();toast("Deleted");if(!col)return;
+data=data.filter(x=>x.id!=id);const ch=renum();render();toast("Deleted"+(ch.length?" · "+ch.length+" reference no. renumbered":""));if(!col)return;
 SB.from("measures").delete().eq("id",id).select().then(async({data:d,error})=>{
 if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load();return}
+for(const x of ch)await sync(x);
 if(r.reportFile)await SB.storage.from("reports").remove([r.reportFile.id]);
 await wipeFiles(id)})}
 const M={ft:"title",fy:"type",fa:"author",fst:"status",fd:"filed",ftr:"timeReceived",ffl:"fileLink",fm:"mayor",fk:"remarks"};
