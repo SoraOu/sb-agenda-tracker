@@ -97,7 +97,7 @@ const today=()=>iso(new Date());
 const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?MO[+m[2]-1]+"-"+(+m[3])+"-"+m[1]:(v||"")};
 const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",g:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"filed",d:-1};
+let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",g:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"no",d:-1};
 if(!HOME){const c0=new URLSearchParams(location.search).get("cm");if(c0)F.cm=c0}
 try{data=JSON.parse(localStorage.getItem("sbtracker")||"[]");data.forEach(norm)}catch(e){}
 const persist=()=>{if(local)try{localStorage.setItem("sbtracker",JSON.stringify(data))}catch(e){}};
@@ -137,7 +137,10 @@ const al=r=>alx(r).a;
 const alCls=a=>a==AL.od?"o":a==AL.warn?"t":a==AL.ok?"":"n";
 const cols=[["title","Title"],["type","Type"],["author","From"],["committee","Committee"],["status","Status"],["filed","Received"],["","Meetings"],["mayor","Approved"],["","Committee Report"],["dp","In pipeline (days)"],["ls","Since meeting (days)"],["pa","Since approval (days)"],["al","Alert"]];
 if($("th"))$("th").innerHTML='<th><input type="checkbox" id="sa" onchange="selAll(this.checked)"></th>'+cols.map(c=>`<th onclick="${c[0]?`srt('${c[0]}')`:""}">${c[1]}</th>`).join("");
-const val=(r,k)=>k=="dp"?(dp(r)??-1):k=="ls"?(dls(r)??-1):k=="pa"?(dpa(r)??-1):k=="ds"?(ds(r)??-1):k=="al"?al(r):(r[k]||"");
+const MONI={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+// Reference no. like "NOV 2026-014" -> sortable "2026-11-014" (year, month, running number). Blank/other formats sort last when newest-first.
+const refKey=r=>{const m=/^([A-Za-z]{3})\s+(\d{4})-(\d+)/.exec((r.no||"").trim());return m&&MONI[m[1].toUpperCase()]?m[2]+"-"+String(MONI[m[1].toUpperCase()]).padStart(2,"0")+"-"+m[3].padStart(6,"0"):""};
+const val=(r,k)=>k=="no"?refKey(r):k=="dp"?(dp(r)??-1):k=="ls"?(dls(r)??-1):k=="pa"?(dpa(r)??-1):k=="ds"?(ds(r)??-1):k=="al"?al(r):(r[k]||"");
 let VW="docket";try{VW=localStorage.getItem("sbview")||"docket"}catch(e){}
 function setV(v){VW=v;try{localStorage.setItem("sbview",v)}catch(e){}render()}
 function srtSel(v){const[k,d]=v.split(":");sort={k,d:+d};render()}
