@@ -1,0 +1,14 @@
+diff --git a/app.js b/app.js
+index 6f078d7..9f975d2 100644
+--- a/app.js
++++ b/app.js
+@@ -85,7 +85,8 @@ const POST_FROM="2026-11-29";
+ const SPSET=KIDS["Signed"].items,PREPSET=["For Preparation of Resolution","Resolution Prepared"];
+ // Types that go through Provincial (SP) review. Edit this list if your office routes other types to the SP.
+ const SPT=["Proposed Ordinance","Appropriation Ordinance","Supplemental Appropriation Ordinance","Annual Budget","Supplemental Budget"];
+-const canUse=(s,t)=>SPSET.includes(s)?SPT.includes(t):PREPSET.includes(s)?/Resolution/.test(t||""):true;
++const PREPCLS=["Indorsement","Communication"];
++const canUse=(s,t)=>SPSET.includes(s)?SPT.includes(t):PREPSET.includes(s)?(/Resolution/.test(t||"")||(!!t&&PREPCLS.includes(clsOfType(t)))):true;
+ const LEG={"Received. No Follow-Up Needed":"Received – No Follow-Up Needed","1st Read (Session)":"1st Reading (Session)","2nd Read (Session)":"2nd Reading / Deliberated","2nd Read / Deliberated":"2nd Reading / Deliberated","Deliberated":"2nd Reading / Deliberated","Pending / For Revision":"Pending","Revised":"For Revision","Pending Approval":"For Approval","Implemented":"Implemented / Released","Released":"Implemented / Released","Table Out":"Tabled","Deferred / Tabled / Suspended":"Deferred","Filed / First Reading":"Received","Referred to Committee":"Pending","Under Committee Review":"Pending","Committee Report Ready":"For Approval","Second Reading / Debate":"2nd Reading / Deliberated","Third & Final Reading":"2nd Reading / Deliberated","Transmitted to Mayor":"For Approval","Approved / Enacted":"Approved","Vetoed / Deferred":"Deferred"};
+ const norm=r=>{if(LEG[r.status])r.status=LEG[r.status];return r};
+ const cms=r=>r.committees&&r.committees.length?r.committees:(r.committee?String(r.committee).split(/\s*;\s*/).filter(Boolean):[]);
