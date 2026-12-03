@@ -220,3 +220,7 @@ main{grid-template-columns:minmax(0,1fr)}
 .sbar .x{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--mut);font-size:20px;line-height:1;cursor:pointer}
 .sbar .x:hover{background:var(--pri2);color:var(--pri)}
 .sbar input:placeholder-shown~.x{display:none}
+
+/* Fill the content area beside the sidebar. main/.ph use margin:0 auto, which stops a grid item from stretching,
+   so pages with narrow content (Sessions, Signed Resolutions, Municipal Ordinances) shrank to fit and sat in the middle. */
+body.hs>main,body.hs>.ph{width:100%;box-sizing:border-box;min-width:0}
