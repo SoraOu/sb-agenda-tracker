@@ -1,5 +1,5 @@
 diff --git a/app.js b/app.js
-index 9f975d2..b942b48 100644
+index 9f975d2..d06f167 100644
 --- a/app.js
 +++ b/app.js
 @@ -203,12 +203,13 @@ $("bd").hidden=!sel.size;$("bd").textContent="Delete selected ("+sel.size+")";$(
@@ -18,6 +18,15 @@ index 9f975d2..b942b48 100644
  function stOpts(r){const cur=r.status,t=r.type;let h=cur&&!GOF[cur]?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:"";
  TREE.forEach((tr,g)=>{const o=ST.filter(s=>GOF[s].g==g&&(s==cur||canUse(s,t)));if(o.length)h+=`<optgroup label="${esc(GN[g])}">${o.map(s=>`<option value="${esc(s)}"${s==cur?" selected":""}>${"\u00A0\u00A0".repeat(GOF[s].d)}${GOF[s].d?"\u203A ":""}${esc(s)}</option>`).join("")}</optgroup>`});return h}
  function setStatus(id,s){const r=data.find(x=>x.id==id);if(!r)return;const was=r.status;r.status=s;r.stageDate=today();
+@@ -310,7 +311,7 @@ else{if(up&&SB)SB.storage.from("reports").remove([up.id]);load()}
+ function drawCom(){$("cl").innerHTML=coms.map((c,i)=>`<div class="crow"><select aria-label="Committee ${i+1}" onchange="coms[${i}]=this.value">${(CM.includes(c)?CM:[c,...CM]).map(m=>`<option ${m==c?"selected":""}>${esc(m)}</option>`).join("")}</select>${coms.length>1?`<button type="button" class="ghost ix" onclick="coms.splice(${i},1);drawCom()" aria-label="Remove committee ${i+1}" title="Remove">\u2715</button>`:""}</div>`).join("")}
+ function addCom(){const n=CM.find(m=>!coms.includes(m));if(n){coms.push(n);drawCom()}}
+ function repList(r){return r.reports&&r.reports.length?r.reports:(r.report||r.reportLink?[{no:r.report||"",link:r.reportLink||""}]:[])}
+-function repLine(x,w){const l=x.link&&/^https?:\/\//i.test(x.link)?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${w?"link":"Link"}</a>`:"";return x.no?esc(x.no)+(l?" ("+l+")":""):l}
++function repLine(x,w){const u=x.link&&/^https?:\/\//i.test(x.link)?x.link:"";if(!u)return x.no?esc(x.no):"";return `<a href="${esc(u)}" target="_blank" rel="noopener" title="Open committee report">${x.no?esc(x.no):(w?"link":"Link")}</a>`}
+ function rep(r){const a=repList(r).map(x=>repLine(x)).filter(Boolean);if(r.reportFile)a.push(`<a href="#" onclick="openFile('${esc(r.reportFile.id)}');return false">${esc(r.reportFile.name)}</a>`);return a.join("<br>")||"–"}
+ function repI(r){const a=repList(r).map(x=>repLine(x,1)).filter(Boolean);if(r.reportFile)a.push(`(<a href="#" onclick="openFile('${esc(r.reportFile.id)}');return false">${esc(r.reportFile.name)}</a>)`);return a.join(", ")}
+ function drawRep(){$("rl").innerHTML=reps.map((x,i)=>`<div class="rrow"><div class="two2"><div class="fld"><label for="rn${i}">Committee Report No.</label><input id="rn${i}" value="${esc(x.no)}" placeholder="CR-2026-04" oninput="reps[${i}].no=this.value"></div><div class="fld"><label for="rk${i}">Committee Report Link</label><input id="rk${i}" type="url" value="${esc(x.link)}" placeholder="Paste file link" oninput="reps[${i}].link=this.value"></div></div>${reps.length>1?`<button type="button" class="ghost sm rm" onclick="reps.splice(${i},1);drawRep()" aria-label="Remove committee report ${i+1}">Remove report ${i+1}</button>`:""}</div>`).join("")}
 diff --git a/styles.css b/styles.css
 index 54c6a42..465207b 100644
 --- a/styles.css
