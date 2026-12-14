@@ -123,7 +123,12 @@ function simInfo(r){const g=grpOf(rootOf(r)),m=r.meta||{};if(!r.meta&&g.length<2
 function decorate(){
  const rid=el=>{const c=el.querySelector('input[type=checkbox][onchange*="selOne("]'),m=c&&c.getAttribute("onchange").match(/selOne\((\d+)/);return m?+m[1]:null};
  document.querySelectorAll("#dk article").forEach(a=>{const r=data.find(x=>x.id==rid(a));if(!r)return;const h=simInfo(r);if(!h)return;(a.querySelector("h3")||a.firstElementChild).insertAdjacentHTML("afterend",h);if(openG.has(r.id)&&headOf(r).id==r.id&&grpOf(rootOf(r)).length>1)a.insertAdjacentHTML("afterend",`<div class="sim-gp">${gpanel(rootOf(r),r.id)}</div>`)});
- document.querySelectorAll("#tb tr").forEach(tr=>{const r=data.find(x=>x.id==rid(tr));if(!r)return;const h=simInfo(r),td=tr.querySelector("td.t");if(!h||!td)return;td.insertAdjacentHTML("beforeend",h);if(openG.has(r.id)&&headOf(r).id==r.id&&grpOf(rootOf(r)).length>1)tr.insertAdjacentHTML("afterend",`<tr class="sim-gprow"><td colspan="13">${gpanel(rootOf(r),r.id)}</td></tr>`)})}
+ document.querySelectorAll("#tb tr").forEach(tr=>{const r=data.find(x=>x.id==rid(tr));if(!r)return;const h=simInfo(r),td=tr.querySelector("td.t");if(!h||!td)return;td.insertAdjacentHTML("beforeend",h);if(openG.has(r.id)&&headOf(r).id==r.id&&grpOf(rootOf(r)).length>1)tr.insertAdjacentHTML("afterend",`<tr class="sim-gprow"><td colspan="13">${gpanel(rootOf(r),r.id)}</td></tr>`)});
+ // Hide the original (and earlier versions) from the register when the newest version is listed; they stay under it
+ const els=[...document.querySelectorAll("#dk article,#tb tr")].map(el=>({el,id:rid(el)})).filter(x=>x.id!=null),have=new Set(els.map(x=>x.id)),inChain=r=>r.id==rootOf(r).id||["revision","resubmission","replacement"].includes(relOf(r));
+ let hid=0;const useCards=document.querySelectorAll("#dk article").length>0;
+ els.forEach(({el,id})=>{const r=data.find(x=>x.id==id);if(!r||!r.meta&&!data.some(x=>x.meta&&x.meta.parent==r.id))return;const H=headOf(r);if(H.id!=r.id&&inChain(r)&&have.has(H.id)){el.style.display="none";if(useCards===el.matches("article"))hid++}});
+ const cn=$("cnt");if(cn&&hid&&cn.dataset.simFor!==cn.textContent){const t=cn.textContent.replace(/^(\d[\d,]*)(\s+of\b)/,(m,n,o)=>Math.max(0,+n.replace(/,/g,"")-hid)+o);cn.textContent=t;cn.dataset.simFor=t}}
 const _render=render;
 render=function(){_render();if(typeof col!=="undefined"&&col&&data!==lastData){lastData=data;mergeMeta()}decorate()};
 // Keep history intact: block deleting a document that other documents are linked to
