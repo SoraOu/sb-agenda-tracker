@@ -18,6 +18,7 @@ let ME="";const openG=new Set();
 const rootOf=r=>{let c=r,n=0;while(c&&c.meta&&c.meta.parent&&n++<20){const p=data.find(x=>x.id==c.meta.parent);if(!p)break;c=p}return c};
 const tsn=r=>(r.meta&&r.meta.at?Date.parse(r.meta.at):0)||(r.id>1e12?r.id:Date.parse(r.filed)||0);
 const relOf=r=>r.meta&&r.meta.rel;
+const headOf=r=>{const R=rootOf(r),v=data.filter(x=>rootOf(x).id==R.id&&["revision","resubmission","replacement"].includes(relOf(x))).sort((a,b)=>tsn(b)-tsn(a));return v.length?v[0]:R};
 function lbl(r,root,g){const m=r.meta||{};if(m.verify)return"PENDING VERIFICATION";if(m.replacedBy!=null)return"REPLACED ENTRY";if(r.id==root.id)return g.length>1?"ORIGINAL DOCUMENT":"";
 if(m.rel=="replacement")return"REPLACEMENT";
 if(m.rel=="revision"){const v=g.filter(x=>relOf(x)=="revision").sort((a,b)=>tsn(b)-tsn(a));return v[0].id==r.id?"LATEST VERSION":"PREVIOUS VERSION"}
@@ -27,8 +28,8 @@ const grpOf=root=>data.filter(x=>rootOf(x).id==root.id);
 const REL={revision:"REVISED VERSION",resubmission:"RESUBMISSION",supplemental:"RELATED DOCUMENT",replacement:"REPLACEMENT"};
 const lk=(t,id)=>`<button type="button" class="sim-lb sim-lk" onclick="simPick(event,${id})">${t} \u25BE</button>`;
 function simTg(id){openG.has(id)?openG.delete(id):openG.add(id);render()}
-function gpanel(root){const g=grpOf(root).sort((a,b)=>tsn(b)-tsn(a));
-return `<div style="display:grid;gap:6px"><b>Linked documents (newest first)</b>`+g.map(x=>{const L=lbl(x,root,g),m=x.meta||{},p=m.parent?data.find(y=>y.id==m.parent):null;
+function gpanel(root,hid){const g0=grpOf(root),g=g0.filter(x=>x.id!=hid).sort((a,b)=>tsn(b)-tsn(a));
+return `<div style="display:grid;gap:6px"><b>Original and linked documents (newest first)</b>`+g.map(x=>{const L=lbl(x,root,g0),m=x.meta||{},p=m.parent?data.find(y=>y.id==m.parent):null;
 return `<div class="sim-gi"><div>${L?`<span class="sim-lb">${L}</span> `:""}<b>${esc(x.title)}</b></div><small>Registered ${esc((m.at||"").slice(0,10)||fmtDate(x.filed)||"\u2013")} \u00B7 Status: ${esc(x.status)}${m.by?" \u00B7 By "+esc(m.by):""}</small>${m.rel=="supplemental"&&p?`<small>Related to ${esc(p.title)}</small>`:""}<div>${rep(x)} <button type="button" class="ghost" style="padding:2px 10px" onclick="openForm(${x.id})">Edit</button></div></div>`}).join("")+"</div>"}
 // Soft check: documents that cite the same EO / ordinance / resolution number
 const KD={eo:"EO","executive order":"EO",ordinance:"Ordinance",ord:"Ordinance",resolution:"Resolution",reso:"Resolution",res:"Resolution","republic act":"RA",ra:"RA","memorandum circular":"MC",mc:"MC"};
@@ -112,17 +113,17 @@ sync=async function(r){
  return ok};
 // Merge stored meta into freshly loaded data, then decorate rows
 async function mergeMeta(){if(metaBusy)return;metaBusy=true;try{const{data:d,error}=await SB.from("measures").select("id,meta");if(error)return;const m=new Map(d.map(x=>[x.id,x.meta]));let ch=false;data.forEach(r=>{const v=m.get(r.id);if(v&&JSON.stringify(v)!==JSON.stringify(r.meta||null)){r.meta=v;saved.set(r,JSON.stringify(v));ch=true}});if(ch)render()}finally{metaBusy=false}}
-function simInfo(r){const g=grpOf(r),m=r.meta||{};if(!r.meta&&g.length<2)return"";
+function simInfo(r){const g=grpOf(rootOf(r)),m=r.meta||{};if(!r.meta&&g.length<2)return"";
  const p=m.parent?data.find(x=>x.id==m.parent):null,by=m.replacedBy!=null?data.find(x=>x.id==m.replacedBy):null,P=[];
  if(m.verify)P.push(`<button type="button" class="sim-lb sim-lk" title="Click to review and resolve" onclick="simVerify(${r.id})">PENDING VERIFICATION \u25BE</button>`);
  if(p&&REL[m.rel])P.push(lk(REL[m.rel],p.id));
  if(by)P.push(lk("REPLACED ENTRY",by.id));
- if(g.length>1&&rootOf(r).id==r.id){if(!by)P.push('<span class="sim-lb">ORIGINAL DOCUMENT</span>');P.push(`<button type="button" class="ghost" style="padding:2px 10px" onclick="simTg(${r.id})">${openG.has(r.id)?"\u25BE":"\u25B8"} ${g.length-1} linked document${g.length>2?"s":""}</button>`)}
+ if(g.length>1){const R=rootOf(r),H=headOf(r);if(R.id==r.id&&!by)P.push('<span class="sim-lb">ORIGINAL DOCUMENT</span>');if(R.id==r.id&&H.id!=r.id&&!by)P.push(lk("LATEST VERSION",H.id));if(H.id==r.id)P.push(`<button type="button" class="ghost" style="padding:2px 10px" onclick="simTg(${r.id})">${openG.has(r.id)?"\u25BE":"\u25B8"} ${g.length-1} linked document${g.length>2?"s":""}</button>`)}
  return P.length?`<div class="sim-ln">${P.join(" ")}</div>`:""}
 function decorate(){
  const rid=el=>{const c=el.querySelector('input[type=checkbox][onchange*="selOne("]'),m=c&&c.getAttribute("onchange").match(/selOne\((\d+)/);return m?+m[1]:null};
- document.querySelectorAll("#dk article").forEach(a=>{const r=data.find(x=>x.id==rid(a));if(!r)return;const h=simInfo(r);if(!h)return;(a.querySelector("h3")||a.firstElementChild).insertAdjacentHTML("afterend",h);if(openG.has(r.id)&&grpOf(r).length>1)a.insertAdjacentHTML("afterend",`<div class="sim-gp">${gpanel(r)}</div>`)});
- document.querySelectorAll("#tb tr").forEach(tr=>{const r=data.find(x=>x.id==rid(tr));if(!r)return;const h=simInfo(r),td=tr.querySelector("td.t");if(!h||!td)return;td.insertAdjacentHTML("beforeend",h);if(openG.has(r.id)&&grpOf(r).length>1)tr.insertAdjacentHTML("afterend",`<tr class="sim-gprow"><td colspan="13">${gpanel(r)}</td></tr>`)})}
+ document.querySelectorAll("#dk article").forEach(a=>{const r=data.find(x=>x.id==rid(a));if(!r)return;const h=simInfo(r);if(!h)return;(a.querySelector("h3")||a.firstElementChild).insertAdjacentHTML("afterend",h);if(openG.has(r.id)&&headOf(r).id==r.id&&grpOf(rootOf(r)).length>1)a.insertAdjacentHTML("afterend",`<div class="sim-gp">${gpanel(rootOf(r),r.id)}</div>`)});
+ document.querySelectorAll("#tb tr").forEach(tr=>{const r=data.find(x=>x.id==rid(tr));if(!r)return;const h=simInfo(r),td=tr.querySelector("td.t");if(!h||!td)return;td.insertAdjacentHTML("beforeend",h);if(openG.has(r.id)&&headOf(r).id==r.id&&grpOf(rootOf(r)).length>1)tr.insertAdjacentHTML("afterend",`<tr class="sim-gprow"><td colspan="13">${gpanel(rootOf(r),r.id)}</td></tr>`)})}
 const _render=render;
 render=function(){_render();if(typeof col!=="undefined"&&col&&data!==lastData){lastData=data;mergeMeta()}decorate()};
 // Keep history intact: block deleting a document that other documents are linked to
