@@ -36,15 +36,15 @@ function refs(t){const o=new Set(),re=/\b(executive order|republic act|memorandu
 function findSim(r){const ra=refs(r.title);return data.filter(d=>d.id!==r.id).map(d=>{const s=simScore(r,d),sh=ra.length?refs(d.title).filter(k=>ra.includes(k)):[],strong=s.score>=75||s.num;return{d,...s,shared:sh,soft:!strong&&sh.length>0&&tsim(r.title,d.title)>=.5}}).filter(x=>x.score>=75||x.num||x.soft).sort((a,b)=>(a.soft-b.soft)||b.score-a.score)}
 const lv=x=>x.soft?"Possibly Related":x.score>=95?"Very Likely Duplicate":x.score>=85?"Highly Similar":x.score>=75?"Potentially Similar":"Number/year match";
 const smCard=x=>{const d=x.d,s=x.score;return `<div class="sim-sm"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(d.title)}</b><span class="sim-pcs ${s>=85&&!x.soft?"h":""}">${x.soft?"Possibly related":s+"% \u00B7 "+lv(x)}</span></div><small>${esc(d.type)} \u00B7 From: ${esc(d.author)||"\u2013"} \u00B7 Received ${esc(fmtDate(d.filed))||"\u2013"} \u00B7 Status: ${esc(d.status)}${(d.sessions||[]).length?" \u00B7 Sessions: "+d.sessions.map(fmtDate).join(", "):""}</small>${x.soft?`<small style="color:var(--amb)">Both cite ${esc(x.shared.join(", "))}.</small>`:""}${x.num?'<small style="color:var(--warn)">Same sender, type, number and year.</small>':""}<div><button type="button" class="ghost" style="padding:3px 10px" onclick="const n=this.parentNode.nextElementSibling;n.hidden=!n.hidden">View</button></div><div hidden class="sim-gi"><small>Committees: ${esc(cms(d).join("; "))||"\u2013"}</small><small>${d.remarks?esc(d.remarks):"No remarks"}</small><div>${rep(d)}</div></div></div>`};
-function askSim(r,mm){return new Promise(res=>{const soft=mm.every(x=>x.soft);
-$("sim-mbx").innerHTML=`<h3>${soft?"Possibly Related Documents Found":"Similar Documents Detected"}</h3><div class="sim-mc"><div class="sim-sm"><small>${soft?"This document may be related to existing ones because they cite the same EO, ordinance or resolution number. Please check before registering.":"A document with the same or very similar details is already in the system. Please check before registering."}</small></div><div class="sim-sm"><b>Newly registered document</b><div>${esc(r.title)}</div><small>Type: ${esc(r.type)} \u00B7 From: ${esc(r.author)||"\u2013"} \u00B7 Received: ${esc(fmtDate(r.filed))||"\u2013"}</small></div>
-<b>Existing ${soft?"related":"similar"} documents (${mm.length})</b>${mm.map(smCard).join("")}
+function askSim(r,mm,v){return new Promise(res=>{const soft=mm.every(x=>x.soft);
+$("sim-mbx").innerHTML=`<h3>${v?"Verify Flagged Document":soft?"Possibly Related Documents Found":"Similar Documents Detected"}</h3><div class="sim-mc"><div class="sim-sm"><small>${v?"This document was flagged for manual verification. Choose how it should be classified. Choosing \u201cnew document\u201d simply clears the flag.":soft?"This document may be related to existing ones because they cite the same EO, ordinance or resolution number. Please check before registering.":"A document with the same or very similar details is already in the system. Please check before registering."}</small></div><div class="sim-sm"><b>${v?"Flagged document":"Newly registered document"}</b><div>${esc(r.title)}</div><small>Type: ${esc(r.type)} \u00B7 From: ${esc(r.author)||"\u2013"} \u00B7 Received: ${esc(fmtDate(r.filed))||"\u2013"}</small></div>
+${v&&!mm.length?"<small>No similar documents were found automatically. You can still link it to any existing document below.</small>":`<b>Existing ${soft?"related":"similar"} documents (${mm.length})</b>${mm.map(smCard).join("")}`}
 <b>How should this newly submitted document be classified?</b><div class="sim-rd">${[["A","This is a new document"],["B","This is a revised version of an existing document"],["C","This replaces an existing document"],["D","This is a supplemental or related document"]].map(o=>`<label><input type="radio" name="scl" value="${o[0]}">${o[1]}</label>`).join("")}</div>
-<div id="smp" hidden><label>Select the corresponding existing document</label><select id="smps"><option value="">\u2014 Select \u2014</option>${mm.map(x=>`<option value="${x.d.id}">${esc(x.d.title)}${x.soft?"":" ("+x.score+"%)"}</option>`).join("")}</select></div></div>
-<div class="sim-mf"><button type="button" class="ghost" id="smx">Cancel</button><button type="button" class="ghost" id="smb">Return to Registration</button><button type="button" class="pri" id="smo">Confirm &amp; Register</button></div>`;
+<div id="smp" hidden><label>Select the corresponding existing document</label><select id="smps"><option value="">\u2014 Select \u2014</option>${(mm.length?mm:data.filter(d=>d.id!==r.id).map(d=>({d,soft:1}))).map(x=>`<option value="${x.d.id}">${esc(x.d.title)}${x.soft?"":" ("+x.score+"%)"}</option>`).join("")}</select></div></div>
+<div class="sim-mf"><button type="button" class="ghost" id="smx">Cancel</button>${v?"":`<button type="button" class="ghost" id="smb">Return to Registration</button>`}<button type="button" class="pri" id="smo">${v?"Save Decision":"Confirm &amp; Register"}</button></div>`;
 $("sim-md").classList.add("on");const done=v=>{$("sim-md").classList.remove("on");res(v)};
 document.querySelectorAll("input[name=scl]").forEach(i=>i.onchange=()=>{$("smp").hidden=!"BCD".includes(i.value)});
-$("smx").onclick=()=>done({cancel:1});$("smb").onclick=()=>done({back:1});
+$("smx").onclick=()=>done({cancel:1});if($("smb"))$("smb").onclick=()=>done({back:1});
 $("smo").onclick=()=>{const c=(document.querySelector("input[name=scl]:checked")||{}).value,p=$("smps").value;
 if(!c)return alert("Please select a classification.");if("BCD".includes(c)&&!p)return alert("Please select the corresponding existing document.");done({cls:c,parent:p?+p:null})}})}
 function stampMeta(r,c){const m=r.meta={at:new Date().toISOString(),by:ME};
@@ -52,7 +52,7 @@ if(!c)return;const p=c.parent?data.find(x=>x.id==c.parent):null;
 if(c.cls=="B")Object.assign(m,{rel:"revision",parent:p.id});else if(c.cls=="C"){Object.assign(m,{rel:"replacement",parent:p.id});p.meta=Object.assign({},p.meta,{replacedBy:r.id});PENDP=p}else if(c.cls=="D")Object.assign(m,{rel:"supplemental",parent:p.id});
 m.audit=[{t:m.at,by:ME,cls:{A:"New document",B:"Revised version",C:"Replacement",D:"Supplemental / related document"}[c.cls],parent:p?p.title:""}]}
 function auditView(){const L=data.flatMap(r=>((r.meta&&r.meta.audit)||[]).map(a=>({...a,title:r.title}))).sort((a,b)=>(b.t||"").localeCompare(a.t||"")),W={"Revised version":"Revision of","Replacement":"Replaces","Supplemental / related document":"Related to"};
-$("sim-mbx").innerHTML=`<h3>Duplicate Detection Audit Trail</h3><div class="sim-mc">${L.length?L.map(a=>`<div class="sim-sm"><b>${esc(a.cls)}</b><small>${esc(new Date(a.t).toLocaleString())} \u00B7 By ${esc(a.by)||"\u2013"} \u00B7 New document: ${esc(a.title)}</small>${a.parent&&!/^SB-\d/.test(a.parent)?`<small>${W[a.cls]||"Linked to"}: ${esc(a.parent)}</small>`:""}</div>`).join(""):"<small>No similarity decisions recorded yet.</small>"}</div><div class="sim-mf"><button type="button" class="pri" onclick="$('sim-md').classList.remove('on')">Close</button></div>`;$("sim-md").classList.add("on")}
+$("sim-mbx").innerHTML=`<h3>Duplicate Detection Audit Trail</h3><div class="sim-mc">${L.length?L.map(a=>`<div class="sim-sm"><b>${esc(a.cls)}</b>${a.v?"<small>Resolved from Pending Verification</small>":""}<small>${esc(new Date(a.t).toLocaleString())} \u00B7 By ${esc(a.by)||"\u2013"} \u00B7 New document: ${esc(a.title)}</small>${a.parent&&!/^SB-\d/.test(a.parent)?`<small>${W[a.cls]||"Linked to"}: ${esc(a.parent)}</small>`:""}</div>`).join(""):"<small>No similarity decisions recorded yet.</small>"}</div><div class="sim-mf"><button type="button" class="pri" onclick="$('sim-md').classList.remove('on')">Close</button></div>`;$("sim-md").classList.add("on")}
 
 /* ---------- wiring into app.js ---------- */
 document.head.insertAdjacentHTML("beforeend","<style>"+`
@@ -78,6 +78,15 @@ pop.hidden=false;pop.style.left=Math.max(8,Math.min(b.left,innerWidth-pop.offset
 function simShow(id){$("sim-pop").hidden=true;const c=[...document.querySelectorAll('#dk article input[type=checkbox],#tb tr input[type=checkbox]')].find(x=>(x.getAttribute("onchange")||"").includes("selOne("+id+","));const el=c&&(c.closest("article")||c.closest("tr"));if(!el){if(typeof toast=="function")toast("That document is not shown with the current filters");return}el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("sim-flash");setTimeout(()=>el.classList.remove("sim-flash"),2500)}
 document.addEventListener("click",e=>{const p=$("sim-pop");if(p&&!p.hidden&&!p.contains(e.target))p.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=$("sim-pop");if(p)p.hidden=true}});
+async function simVerify(id){if(askBusy)return;const r=data.find(x=>x.id==id);if(!r||!(r.meta&&r.meta.verify))return;askBusy=true;
+try{const c=await askSim(r,findSim(r),1);if(!c||c.cancel||c.back)return;
+const p=c.parent?data.find(x=>x.id==c.parent):null;if(p&&rootOf(p).id==r.id){alert("That document is already linked under this one. Please choose a different document.");return}
+const m=Object.assign({},r.meta);delete m.verify;delete m.note;
+if(c.cls=="B")Object.assign(m,{rel:"revision",parent:p.id});else if(c.cls=="C")Object.assign(m,{rel:"replacement",parent:p.id});else if(c.cls=="D")Object.assign(m,{rel:"supplemental",parent:p.id});
+m.audit=(m.audit||[]).concat({t:new Date().toISOString(),by:ME,cls:{A:"New document",B:"Revised version",C:"Replacement",D:"Supplemental / related document"}[c.cls],parent:p?p.title:"",v:1});
+r.meta=m;if(c.cls=="C")p.meta=Object.assign({},p.meta,{replacedBy:r.id});
+const ok=await sync(r);if(ok&&c.cls=="C")await sync(p);if(!ok){load();return}
+render();if(typeof toast=="function")toast("Verification saved")}finally{askBusy=false}}
 async function who(){try{const{data:{session}}=await SB.auth.getSession();return(session&&session.user&&session.user.email)||""}catch(e){return""}}
 const formDoc=()=>{const d={};for(const k in M)d[M[k]]=$(k).value.trim();return d};
 let PEND=null,PENDP=null,askBusy=false,lastData=null,metaBusy=false,warned=false;const saved=new WeakMap();
@@ -105,7 +114,7 @@ sync=async function(r){
 async function mergeMeta(){if(metaBusy)return;metaBusy=true;try{const{data:d,error}=await SB.from("measures").select("id,meta");if(error)return;const m=new Map(d.map(x=>[x.id,x.meta]));let ch=false;data.forEach(r=>{const v=m.get(r.id);if(v&&JSON.stringify(v)!==JSON.stringify(r.meta||null)){r.meta=v;saved.set(r,JSON.stringify(v));ch=true}});if(ch)render()}finally{metaBusy=false}}
 function simInfo(r){const g=grpOf(r),m=r.meta||{};if(!r.meta&&g.length<2)return"";
  const p=m.parent?data.find(x=>x.id==m.parent):null,by=m.replacedBy!=null?data.find(x=>x.id==m.replacedBy):null,P=[];
- if(m.verify)P.push('<span class="sim-lb">PENDING VERIFICATION</span>');
+ if(m.verify)P.push(`<button type="button" class="sim-lb sim-lk" title="Click to review and resolve" onclick="simVerify(${r.id})">PENDING VERIFICATION \u25BE</button>`);
  if(p&&REL[m.rel])P.push(lk(REL[m.rel],p.id));
  if(by)P.push(lk("REPLACED ENTRY",by.id));
  if(g.length>1&&rootOf(r).id==r.id){if(!by)P.push('<span class="sim-lb">ORIGINAL DOCUMENT</span>');P.push(`<button type="button" class="ghost" style="padding:2px 10px" onclick="simTg(${r.id})">${openG.has(r.id)?"\u25BE":"\u25B8"} ${g.length-1} linked document${g.length>2?"s":""}</button>`)}
@@ -123,6 +132,6 @@ const _delSel=delSel;delSel=function(){if(data.some(x=>x.meta&&x.meta.parent!=nu
 const sp=document.querySelector(".bar .sp");
 if(sp){sp.insertAdjacentHTML("afterbegin",'<a href="#" id="sim-au" hidden onclick="auditView();return false">Audit Trail</a>');
  const so=document.getElementById("so"),au=document.getElementById("sim-au"),upd=()=>{au.hidden=typeof SB!=="undefined"&&!!SB&&!!so&&so.hidden};upd();if(so)new MutationObserver(upd).observe(so,{attributes:true,attributeFilter:["hidden"]})}
-window.auditView=auditView;window.simTg=simTg;window.simPick=simPick;window.simShow=simShow;
+window.auditView=auditView;window.simTg=simTg;window.simPick=simPick;window.simVerify=simVerify;window.simShow=simShow;
 render();
 })();
