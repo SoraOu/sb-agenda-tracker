@@ -261,3 +261,13 @@ input:where(:not([type=checkbox],[type=radio])),select,textarea{background:var(-
 }
 @media screen and (min-width:701px){body.hs>.sidebar{border-right:0;margin:16px 0 16px 16px;border-radius:24px;top:calc(var(--hh,58px) + 16px);height:calc(100vh - var(--hh,58px) - 32px);box-shadow:var(--up)}}
 @media screen and (max-width:700px){.sidebar.open{box-shadow:8px 0 24px var(--shd)}}
+
+/* Collapsible sidebar (desktop): an icon rail by default that widens over the page on hover or keyboard focus. Phones keep the menu button. */
+@media screen and (min-width:701px){body.hs{--sbw:88px}
+body.hs>.sidebar{width:72px;padding-left:12px;padding-right:12px;overflow-x:hidden;justify-self:start;transition:width .2s ease,box-shadow .2s ease}
+body.hs>.sidebar:hover,body.hs>.sidebar:focus-within{width:316px;box-shadow:12px 12px 28px var(--shd),-6px -6px 18px var(--shl)}
+.sidebar nav a,.sidebar nav button{white-space:nowrap;overflow:hidden}
+.sidebar .nt,.sidebar .nl,.sidebar .sf{transition:opacity .15s ease}
+body.hs>.sidebar:not(:hover):not(:focus-within) :is(.nt,.nl,.sf){opacity:0}
+body.hs>.sidebar:not(:hover):not(:focus-within) .nl{height:0;padding-top:12px;padding-bottom:4px;overflow:hidden}
+body.hs>.sidebar:not(:hover):not(:focus-within) .sf{visibility:hidden}}
