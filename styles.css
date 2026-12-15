@@ -271,3 +271,6 @@ body.hs>.sidebar:hover,body.hs>.sidebar:focus-within{width:316px;box-shadow:12px
 body.hs>.sidebar:not(:hover):not(:focus-within) :is(.nt,.nl,.sf){opacity:0}
 body.hs>.sidebar:not(:hover):not(:focus-within) .nl{height:0;padding-top:12px;padding-bottom:4px;overflow:hidden}
 body.hs>.sidebar:not(:hover):not(:focus-within) .sf{visibility:hidden}}
+/* Account area at the foot of the sidebar: Sign out sits above the footer note. */
+.sidebar nav[aria-label=Account]{margin-top:auto;padding-top:12px}
+.sidebar nav[aria-label=Account]~.sf{margin-top:12px}
