@@ -46,7 +46,7 @@ document.body.insertAdjacentHTML("beforeend",`<div id="drb"></div><div class="dr
 <div><label>Email</label><input id="le" type="email" autocomplete="username"></div>
 <div><label>Password</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')login()"></div>
 <button class="pri" onclick="login()">Sign in</button></div>
-<div id="ts" class="ts" role="status" aria-live="polite"></div><dialog id="cf"><p id="cfm"></p><div class="cfb"><button class="ghost" id="cfn">Cancel</button><button class="pri dg" id="cfy">Delete</button></div></dialog>`);
+<div id="ts" class="ts" role="status" aria-live="polite"></div><dialog id="cf"><p id="cfm" style="white-space:pre-line"></p><div class="cfb"><button class="ghost" id="cfn">Cancel</button><button class="pri dg" id="cfy">Delete</button></div></dialog>`);
 let tt;function toast(m,bad){const t=$("ts");t.textContent=m;t.className="ts on"+(bad?" bad":"");clearTimeout(tt);tt=setTimeout(()=>t.className="ts",3500)}
 function ask(m,ok){return new Promise(res=>{const d=$("cf");$("cfm").textContent=m;$("cfy").textContent=ok||"Delete";const f=v=>{d.close();res(v)};$("cfy").onclick=()=>f(true);$("cfn").onclick=()=>f(false);d.oncancel=e=>{e.preventDefault();f(false)};d.showModal()})}
 const GN=["1. Receipt and Initial Processing","2. Legislative Proceedings","3. Action and Decision","4. Compliance and Completion"];
@@ -217,14 +217,22 @@ if(APPR.includes(s)){if(!r.mayor)r.mayor=today()}else if(APPR.includes(was))r.ma
 audit("Status Changed",r.no||"",r.title+" → "+s);render();sync(r).then(ok=>{if(!ok)load()})}
 function selOne(id,on){on?sel.add(id):sel.delete(id);render()}
 function selAll(on){curRows.forEach(r=>on?sel.add(r.id):sel.delete(r.id));render()}
-async function delSel(){const n=sel.size;if(!n||!await ask("Delete "+n+" selected agenda item"+(n>1?"s":"")+"? This cannot be undone."))return;
-const ids=[...sel],rs=data.filter(x=>sel.has(x.id));rs.forEach(r=>audit("Deleted",r.no||"",r.title));data=data.filter(x=>!sel.has(x.id));sel.clear();const ch=renum();render();toast("Deleted"+(ch.length?" · "+ch.length+" reference no. renumbered":""));if(!col)return;
+// Warn when records about to be deleted are still referenced by Sessions & Agenda items or Resolutions/Ordinances.
+// source_document_id has no foreign key, so without this the links silently show as blank afterwards.
+// Fails quietly (no warning) when offline or when a table has not been created yet.
+async function linkWarn(ids){if(!col||!SB||!ids.length)return"";
+const n=async t=>{try{const{count,error}=await SB.from(t).select("*",{count:"exact",head:true}).in("source_document_id",ids);return error?0:count||0}catch(e){return 0}};
+const[a,i]=await Promise.all([n("sb_session_agenda_items"),n("sb_issuances")]),p=[];
+if(a)p.push(a+" session agenda item"+(a>1?"s":""));if(i)p.push(i+" resolution/ordinance record"+(i>1?"s":""));
+return p.length?"\n\nWarning: linked to "+p.join(" and ")+". Those links will show as blank after deleting.":""}
+async function delSel(){const n=sel.size;if(!n)return;const ids=[...sel];if(!await ask("Delete "+n+" selected agenda item"+(n>1?"s":"")+"? This cannot be undone."+await linkWarn(ids)))return;
+const rs=data.filter(x=>sel.has(x.id));rs.forEach(r=>audit("Deleted",r.no||"",r.title));data=data.filter(x=>!sel.has(x.id));sel.clear();const ch=renum();render();toast("Deleted"+(ch.length?" · "+ch.length+" reference no. renumbered":""));if(!col)return;
 SB.from("measures").delete().in("id",ids).select().then(async({data:d,error})=>{
 if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load();return}
 if(d.length<ids.length)load();else for(const x of ch)await sync(x);
 const gone=new Set(d.map(x=>x.id));
 for(const r of rs)if(gone.has(r.id)){if(r.reportFile)await SB.storage.from("reports").remove([r.reportFile.id]);await wipeFiles(r.id)}})}
-async function del(id){if(!await ask("Delete this agenda item? This cannot be undone."))return;const r=data.find(x=>x.id==id);if(!r)return;audit("Deleted",r.no||"",r.title);
+async function del(id){if(!await ask("Delete this agenda item? This cannot be undone."+await linkWarn([id])))return;const r=data.find(x=>x.id==id);if(!r)return;audit("Deleted",r.no||"",r.title);
 data=data.filter(x=>x.id!=id);const ch=renum();render();toast("Deleted"+(ch.length?" · "+ch.length+" reference no. renumbered":""));if(!col)return;
 SB.from("measures").delete().eq("id",id).select().then(async({data:d,error})=>{
 if(error||!d||!d.length){werr(error||{message:"Delete was not permitted."});load();return}

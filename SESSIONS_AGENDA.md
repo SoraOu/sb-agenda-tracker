@@ -21,7 +21,7 @@ Review `sessions_schema.sql` against the existing Supabase schema, then run the 
 
 The tables use an `sb_` prefix to reduce the chance of colliding with existing tables. `source_document_id` is intentionally not yet a foreign key: confirm the real source-register table names and ID types first. If source IDs are not UUIDs, adjust the column type.
 
-RLS is enabled. The included policies are read-only for authenticated users. Add write policies based on the actual Roles module (e.g. administrator, SB Secretary, authorized staff, read-only) before enabling production writes. Never expose the Supabase service-role key in browser code.
+RLS is enabled. The included policies (`"staff all"`) let every signed-in user read **and write** all Sessions & Agenda tables; they are not read-only. This matches the rest of the app (see README: every signed-in user can read and edit everything). Replace them with role-based write policies based on the actual Roles module (e.g. administrator, SB Secretary, authorized staff, read-only) before enabling production writes. Never expose the Supabase service-role key in browser code.
 
 ## 2. Import into the existing website
 Use the existing Supabase client from your current `config.js` or app initialization. Do not initialize a duplicate client.
