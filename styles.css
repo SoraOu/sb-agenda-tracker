@@ -320,14 +320,14 @@ body.lock .gsw,body.lock .nbw{display:none}
 .stp2{animation:pop .3s ease backwards}
 @media(prefers-reduced-motion:reduce){.nbc,.gsr,.nbp,.nal,.stp2{animation:none!important}}
 
-/* Readability: panels use a plain drop shadow (no white glow); cards get their own fill and a firm outline so they stand out from the page background. */
+/* Readability: panels use a plain drop shadow (no white glow); cards get their own fill and a soft neumorphic edge (1px, lit from the top left) so they stand out from the page background without hard lines. */
 @media screen{
-:root{--edge:color-mix(in srgb,var(--tx) 45%,var(--card));--drop:0 14px 36px rgba(0,0,0,.2)}
-[data-theme=dark]{--edge:color-mix(in srgb,var(--tx) 50%,var(--card));--drop:0 14px 36px rgba(0,0,0,.6)}
-.gsr,.nbp{background:var(--card);border:1.5px solid var(--edge);box-shadow:var(--drop)}
-.card,.kpi,.kpi:first-child,.nat{background:var(--card);border:1.5px solid var(--edge)}
+:root{--edge-lt:color-mix(in srgb,var(--tx) 9%,var(--card));--edge-dk:color-mix(in srgb,var(--tx) 18%,var(--card));--drop:0 14px 36px rgba(0,0,0,.16)}
+[data-theme=dark]{--edge-lt:color-mix(in srgb,var(--tx) 20%,var(--card));--edge-dk:color-mix(in srgb,var(--tx) 9%,var(--card));--drop:0 14px 36px rgba(0,0,0,.6)}
+.gsr,.nbp,.card,.kpi,.kpi:first-child,.nat,dialog{border:1px solid;border-color:var(--edge-lt) var(--edge-dk) var(--edge-dk) var(--edge-lt)}
+.gsr,.nbp{background:var(--card);box-shadow:var(--drop)}
+.card,.kpi,.kpi:first-child,.nat{background:var(--card)}
 .nat.on{border-color:var(--lnk)}
-dialog{border:1.5px solid var(--edge)}
 }
-@media screen and (min-width:701px){body.hs>.sidebar{border:1.5px solid var(--edge)}body.hs>.sidebar:hover,body.hs>.sidebar:focus-within{box-shadow:var(--drop)}}
+@media screen and (min-width:701px){body.hs>.sidebar{border:1px solid;border-color:var(--edge-lt) var(--edge-dk) var(--edge-dk) var(--edge-lt)}body.hs>.sidebar:hover,body.hs>.sidebar:focus-within{box-shadow:var(--drop)}}
 @media screen and (max-width:700px){.sidebar.open{box-shadow:var(--drop)}}
