@@ -93,7 +93,9 @@ const CLSK=r=>isC(r)?"c":isB(r)?"b":(TYG[7][1].includes(r.type)||/^Other:/.test(
 let NAX=null;
 function natTog(k){NAX=NAX==k?null:k;render()}
 // Top-bar search and bell (notify.js) use this page's records. A record opens here when this page can show it, else on its own register page.
-SBN.use(()=>data,id=>{const r=data.find(x=>x.id==id);if(!r)return;if(HOME||regOf(r)==PAGE)openForm(id);else location.href=regOf(r)+".html?open="+id});
+// On register pages (they have the list) the top-bar words also filter the list.
+SBN.use(()=>data,id=>{const r=data.find(x=>x.id==id);if(!r)return;if(HOME||regOf(r)==PAGE)openForm(id);else location.href=regOf(r)+".html?open="+id},$("tb")?{here:PF,typed:render}:null);
+function clearQ(){const i=$("gq");if(i){i.value="";i.focus()}const p=$("gsr");if(p)p.hidden=true;render()}
 // Links from other pages: ?open=<id> opens that record, ?gq=<words> runs the top-bar search.
 function deepLink(){if(deepLink.done)return;deepLink.done=1;const u=new URLSearchParams(location.search),o=u.get("open"),q=u.get("gq");
 if(o&&data.some(r=>r.id==o))openForm(+o);if(q)SBN.search(q)}
@@ -140,12 +142,12 @@ const gchip=g=>{const n=gcnt(g),o=god(g);return `<button type="button" class="pl
 $("cs").innerHTML=`<div class="gr"><h3>Stage</h3><div class="gc">${[0,1,2,3].map(gchip).join("")}</div></div>`+(F.g!==""?`<div class="gr"><h3>${esc(GN[F.g])}</h3><div class="gc">${ST.filter(s=>GOF[s].g==F.g&&cd(r=>r.status==s)>0).map(chip).join("")||'<span class="hl">No records in this stage.</span>'}</div></div>`:"");
 $("fcm").innerHTML='<option value="">All committees</option>'+CMS.map(m=>`<option ${m==F.cm?"selected":""}>${esc(m)}</option>`).join("");
 $("fod").checked=F.od;$("tbw").hidden=VW=="docket";$("dk").hidden=VW!="docket";$("vd").classList.toggle("on",VW=="docket");$("vt").classList.toggle("on",VW!="docket");
-const q=($("q")||{value:""}).value.toLowerCase();
+const q=($("gq")||{value:""}).value.trim().toLowerCase();
 const rows=dS.filter(r=>(F.g===""||(GOF[r.status]&&GOF[r.status].g===F.g))&&(!F.st||r.status==F.st)&&(!F.cm||cms(r).includes(F.cm))&&(!F.od||al(r)==AL.od)&&(!q||((r.no||"")+" "+(r.title||"")+" "+(r.author||"")+" "+(r.type||"")+" "+(r.status||"")+" "+cms(r).join(" ")+" "+(r.remarks||"")).toLowerCase().includes(q)))
 .sort((x,y)=>{const a=val(x,sort.k),b=val(y,sort.k);return (a>b?1:a<b?-1:0)*sort.d});
 curRows=rows;for(const id of [...sel])if(!data.some(d=>d.id==id))sel.delete(id);
 $("bd").hidden=!sel.size;$("bd").textContent="Delete selected ("+sel.size+")";$("sa").checked=!!rows.length&&rows.every(r=>sel.has(r.id));
-$("chips").innerHTML=(F.g!==""?`<span class="chip" onclick="setG(${F.g})">${esc(GN[F.g].replace(/^\d+\.\s*/,""))} ✕</span>`:"")+(F.st?`<span class="chip" onclick="setF('st','')">${esc(F.st)} ✕</span>`:"")+(F.cm?`<span class="chip" onclick="setCm('')">${esc(F.cm)} ✕</span>`:"");
+$("chips").innerHTML=(q?`<span class="chip" onclick="clearQ()">Search: ${esc(q)} ✕</span>`:"")+(F.g!==""?`<span class="chip" onclick="setG(${F.g})">${esc(GN[F.g].replace(/^\d+\.\s*/,""))} ✕</span>`:"")+(F.st?`<span class="chip" onclick="setF('st','')">${esc(F.st)} ✕</span>`:"")+(F.cm?`<span class="chip" onclick="setCm('')">${esc(F.cm)} ✕</span>`:"");
 $("cnt").textContent=rows.length+" of "+dS.length+" shown";
 $("tb").innerHTML=rows.length?rows.map(r=>{const X=alx(r),a=X.a,cl=alCls(a),tip=X.why.length?X.why.join(" "):a;
 return `<tr><td style="white-space:nowrap"><div style="display:flex;align-items:center;gap:2px"><input type="checkbox" ${sel.has(r.id)?"checked":""} onchange="selOne(${r.id},this.checked)"><button onclick="openForm(${r.id})">Edit</button><button class="d" onclick="del(${r.id})">Delete</button></div></td><td class="t">${refH(r)}${esc(r.title)}${r.remarks?`<br><small>${esc(r.remarks)}</small>`:""}</td><td>${esc(r.type)}</td><td>${esc(r.author)||"–"}</td><td>${cms(r).map(m=>`<div>${esc(m)}</div>`).join("")||"–"}</td>

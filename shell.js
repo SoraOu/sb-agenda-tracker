@@ -17,6 +17,7 @@ const hh=()=>document.documentElement.style.setProperty("--hh",document.querySel
 // Top-bar search: pages that load app.js search their records in place (window.gs); other pages hand the words to the Dashboard.
 function gsKey(e){if(e.key==="Escape"){const p=document.getElementById("gsr");if(p)p.hidden=true;return}
 if(e.key==="Enter"&&!window.gs){const q=e.target.value.trim();if(q)location.href="index.html?gq="+encodeURIComponent(q)}
-if(e.key==="Enter"&&window.gs){e.preventDefault();const o=document.querySelector("#gsr .gso");if(o)o.click()}}
+// On a register page Enter keeps the filtered list (closes the dropdown); elsewhere it opens the first match.
+if(e.key==="Enter"&&window.gs){e.preventDefault();const p=document.getElementById("gsr");if(window.SBN&&SBN.local){if(p)p.hidden=true;return}const o=document.querySelector("#gsr .gso");if(o)o.click()}}
 function nbTog(){const p=document.getElementById("nbp"),b=document.getElementById("nb");p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden))}
 addEventListener("pointerdown",e=>{if(!e.target.closest(".gsw")){const p=document.getElementById("gsr");if(p)p.hidden=true}if(!e.target.closest(".nbw")){const p=document.getElementById("nbp");if(p&&!p.hidden){p.hidden=true;document.getElementById("nb").setAttribute("aria-expanded","false")}}});
