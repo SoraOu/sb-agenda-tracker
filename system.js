@@ -14,8 +14,12 @@ const G=window.G={};let ROWS=[],DOCS=[];
 
 // ---- Signed Resolutions / Municipal Ordinances (own registers; not auto-created from approved agenda items) ----
 const SP=["Not applicable","For Submission to SP","Under SP Review","Approved by SP","Returned by SP"];
+// Resolution order: highest number first. "Res. Blg. 06-2026" sorts by year, then number; a number without a year sorts by the number alone, after those with a year.
+const nk=x=>{const t=String(x.number||""),m=/(\d+)\s*[-–]\s*(\d{4})(?!\d)/.exec(t),f=/\d+/.exec(t);return m?[+m[2],+m[1]]:[0,f?+f[0]:-1]};
+const byNo=(a,b)=>{const p=nk(a),q=nk(b);return q[0]-p[0]||q[1]-p[1]||String(b.number).localeCompare(String(a.number),undefined,{numeric:true})};
 async function iss(){const kind=P=="resolutions"?"resolution":"ordinance",R=kind=="resolution";
 const{data,error}=await SB.from("sb_issuances").select("*").eq("kind",kind).order("date_approved",{ascending:false,nullsFirst:false});if(error)return fail(error);
+if(R)data.sort(byNo);
 const m=await SB.from("measures").select("id,no,title").order("filed",{ascending:false});DOCS=m.data||[];ROWS=data;
 const dm=Object.fromEntries(DOCS.map(d=>[d.id,d])),yr=String(new Date().getFullYear()),n=(k,a)=>data.filter(x=>a.includes(x[k])).length;
 // Signed and received by: one line per person, with the date received when given.
