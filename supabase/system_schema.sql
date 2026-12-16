@@ -16,6 +16,9 @@ create table if not exists public.sb_issuances (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- Resolutions: Signed and Received by (one entry per person) and a link to the file.
+alter table public.sb_issuances add column if not exists signers jsonb not null default '[]'::jsonb;  -- [{"name":"…","date":"YYYY-MM-DD"}]
+alter table public.sb_issuances add column if not exists link text;
 create index if not exists sb_issuances_kind_idx on public.sb_issuances(kind, date_approved desc);
 
 create table if not exists public.sb_audit_log (
