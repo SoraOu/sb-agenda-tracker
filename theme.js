@@ -25,6 +25,8 @@ const mq=matchMedia("(prefers-color-scheme: dark)");
 const eff=()=>S.m=="auto"?(mq.matches?"dark":"light"):S.m;
 function applyTheme(){const r=document.documentElement,e=eff(),T=TH[S.t]||TH[0],v=T[e=="dark"?"D":"L"].split(" ");
 K.forEach((k,i)=>r.style.setProperty("--"+k,"#"+v[i]));
+// Muted text (--mut) moved 20% toward the main text colour, for a little more contrast in every theme and mode.
+r.style.setProperty("--mut","#"+mix(v[7],v[6],.2));
 r.style.setProperty("--zb","#"+mix(v[5],v[0],.5));
 // Soft (neumorphic) shadow pair worked out from the page background, so every theme and dark mode gets matching raised and inset surfaces.
 const bg=/^[0-9A-F]{6}$/i.test(v[4])?v[4]:null;
