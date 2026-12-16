@@ -31,12 +31,14 @@ const iform=(R)=>R?[{k:"number",l:"Resolution No. (e.g. Res. Blg. 06-2026)"},{k:
 :[{k:"number",l:"Ordinance no. (e.g. Ord. Blg. 01-2026)"},{k:"title",l:"Title / subject"},{k:"date_approved",l:"Date enacted",t:"date"},{k:"sp_review_status",l:"SP review status (only if SP review applies)",t:"select",o:SP},{k:"publication",l:"Publication / posting"},{k:"source_document_id",l:"Related register document (optional)",t:"select",o:[["","None"],...DOCS.map(d=>[d.id,(d.no?d.no+" · ":"")+String(d.title).slice(0,80)])]},{k:"remarks",l:"Remarks",t:"area"}];
 const pay=(o,R)=>R?{number:o.number,title:o.title,date_approved:nul(o.date_approved),signers:o.signers,link:nul(o.link.trim())}
 :{number:o.number,title:o.title,date_approved:nul(o.date_approved),source_document_id:o.source_document_id?+o.source_document_id:null,remarks:o.remarks,sp_review_status:o.sp_review_status,publication:o.publication};
+// A missing column (signers, link) means supabase/system_schema.sql has not been run since they were added.
+const miss=e=>/42703|PGRST204/.test(e.code||"")||/column/i.test(e.message||"")?new Error("The database is missing a column ("+e.message+"). Run supabase/system_schema.sql in the Supabase SQL Editor, then save again."):e;
 G.add=T(async()=>{const R=P=="resolutions",o=await ask(R?"New signed resolution":"New municipal ordinance",iform(R),R?{}:{sp_review_status:SP[0]});if(!o)return;
 if(!o.number.trim()||!o.title.trim())return toast("Number and title are required.",1);
-const{error}=await SB.from("sb_issuances").insert({kind:R?"resolution":"ordinance",...pay(o,R)});if(error)throw error;audit("Created",o.number,(R?"Resolution: ":"Ordinance: ")+o.title);await iss()});
+const{error}=await SB.from("sb_issuances").insert({kind:R?"resolution":"ordinance",...pay(o,R)});if(error)throw miss(error);audit("Created",o.number,(R?"Resolution: ":"Ordinance: ")+o.title);await iss()});
 G.edit=T(async id=>{const R=P=="resolutions",x=ROWS.find(r=>r.id==id),o=await ask("Edit "+(R?"resolution":"ordinance"),iform(R),x);if(!o)return;
 if(!o.number.trim()||!o.title.trim())return toast("Number and title are required.",1);
-const{error}=await SB.from("sb_issuances").update({...pay(o,R),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw error;audit("Updated",o.number,o.title);await iss()});
+const{error}=await SB.from("sb_issuances").update({...pay(o,R),updated_at:new Date().toISOString()}).eq("id",id);if(error)throw miss(error);audit("Updated",o.number,o.title);await iss()});
 G.del=T(async id=>{const x=ROWS.find(r=>r.id==id);if(!confirm("Delete "+x.number+"? The related register document is not affected."))return;
 const{error}=await SB.from("sb_issuances").delete().eq("id",id);if(error)throw error;audit("Deleted",x.number,x.title);await iss()});
 
