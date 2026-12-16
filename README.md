@@ -16,7 +16,9 @@ Static web app (vanilla HTML/JS) with a Supabase backend (Postgres + Auth + Stor
 - `styles.css` – all styling
 - `theme.js` – colour themes and light/dark mode
 - `shell.js` – page header and navigation bar
-- `app.js` – data, Supabase sync, alerts, tables, Add/Edit form, sign-in
+- `rules.js` – record rules shared by every page: status tree, document types, clocks, alerts (Overdue, Due soon)
+- `notify.js` – top-bar search across all registers and the notification bell, on every page
+- `app.js` – data, Supabase sync, tables, Add/Edit form, sign-in
 - `logo.jpg` – the Sangguniang Bayan seal
 
 **Config / backend**

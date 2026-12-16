@@ -51,90 +51,24 @@ let tt;function toast(m,bad){const t=$("ts");t.textContent=m;t.className="ts on"
 function ask(m,ok){return new Promise(res=>{const d=$("cf");$("cfm").textContent=m;$("cfy").textContent=ok||"Delete";const f=v=>{d.close();res(v)};$("cfy").onclick=()=>f(true);$("cfn").onclick=()=>f(false);d.oncancel=e=>{e.preventDefault();f(false)};d.showModal()})}
 const GN=["1. Receipt and Initial Processing","2. Legislative Proceedings","3. Action and Decision","4. Compliance and Completion"];
 // Status hierarchy. A string is a status; {s,h,k} is a status with a sub-flow headed h.
-const TREE=[["Receipt and Initial Processing",["Received","Received – No Follow-Up Needed","For Follow-Up","Awaiting Supporting Documents","Incomplete Submission","Pending Verification","Returned to Originating Office","Withdrawn by Originating Office"]],
-["Legislative Proceedings",["For 1st Reading","1st Reading (Session)","For 2nd Reading","2nd Reading / Deliberated","For Further Discussion","Pending Deliberation","For Final Reading","Final Reading (Session)","For Voting"]],
-["Action and Decision",["Pending","For Revision","Revised / Resubmitted","For Approval",
- {s:"Approved",h:"Preparation of Resolution and Signing",k:["For Preparation of Resolution","Resolution Prepared","For Signature",
-  {s:"Signed",h:"Provincial Review of Municipal Ordinances",k:["For Submission to SP","Submitted to SP","Under SP Review","Returned by SP","For Compliance with SP Recommendations","Compliance Submitted to SP","Approved by SP","Disapproved by SP"]},
-  "For Release / Transmittal","Implemented / Released"]},
- "Adopted","Disapproved","Deferred","Unfinished","Tabled","Suspended","Vetoed","Overridden","Returned for Reconsideration"]],
-["Compliance and Completion",["For Publication / Posting","For Compliance","Compliance Submitted","Completed / Filed","Archived","Repealed","Superseded by New Issuance"]]];
-const ST=[],GOF={},KIDS={};
-function walkT(items,g,d,path){items.forEach(it=>{const s=typeof it=="string"?it:it.s;ST.push(s);GOF[s]={g,d,path};if(typeof it!="string"){KIDS[s]={h:it.h,items:it.k.map(x=>typeof x=="string"?x:x.s)};walkT(it.k,g,d+1,[...path,s])}})}
-TREE.forEach((t,g)=>walkT(t[1],g,0,[]));
-const descT=s=>KIDS[s]?KIDS[s].items.flatMap(x=>[x,...descT(x)]):[];
-const CM=["En Banc","Finance, Budget and Appropriations","Housing and Land Use","Barangay Affairs & Boundary Disputes","Good Government, Public Ethics and Accountability","Rules, Resolutions and Ordinances","Health, Sanitation and Nutrition","Transportation","Infrastructure and Public Works","Peace and Order, Security and Human Rights","Education, Culture and Arts","Agriculture, Trade and Industry","Cooperatives","Ways and Means","Women, Family and Social Services","Youth and Sports Development","Environmental Protection and Natural Resources","Tourism","Local Economic Enterprises (Waterworks, Market, Slaughterhouse & Cemetery)","Project Monitoring & Oversight","Games and Amusement","Communication and Information Technology","Disaster Preparedness and Resiliency","MTFRB"];
-const TYG=[["1. Legislative Documents",["Proposed Ordinance","Proposed Resolution","Appropriation Ordinance","Supplemental Appropriation Ordinance","Committee Report","Legislative Proposal"]],
-["2. Correspondence and Communications",["Letter","Request Letter","Endorsement Letter","Invitation","Memorandum","Notice","Complaint or Petition"]],
-["3. Budget and Financial Documents",["Annual Budget","Supplemental Budget","Annual Investment Program (AIP)","Supplemental Investment Program (SIP)","Budgetary Appropriation Request","Financial or Funding Request"]],
-["4. Barangay Documents",["Barangay Ordinance","Barangay Resolution","Barangay Executive Order","Barangay Annual Budget","Barangay Development Plan","Barangay Certification or Endorsement"]],
-["5. Agreements and Legal Documents",["Memorandum of Agreement (MOA)","Memorandum of Understanding (MOU)","Contract or Deed","Deed of Donation","Usufruct Agreement","Legal Opinion or Legal Memorandum"]],
-["6. Reports and Plans",["Accomplishment Report","Project Proposal","Feasibility Study","Development Plan","Monitoring and Evaluation Report","Minutes of Meeting"]],
-["7. Case Documents",["Administrative Complaint","Answer or Counter-Affidavit","Motion or Manifestation","Notice of Hearing","Summons or Subpoena","Evidence or Supporting Documents"]],
-["8. Other Documents",["Endorsement for Appropriate Action","Application","Certification","Clearance","Manifestation of Support","Other Supporting Documents"]],
-["9. Administrative Documents",["Administrative Request","Request for Administrative Action","Request for Administrative Approval","Request for Authority or Authorization","Request for Temporary Use of Municipal Property","Request for Lease of Municipal Property","Request for Use or Occupancy of Municipal Land","Request for Easement or Right-of-Way","Request for Issuance of Certification","Request for Accreditation or Recognition","Request for Permit Issuance, Renewal or Amendment","Request for Inspection or Assessment","Request for Extension of Deadline","Request for Reconsideration","Request for Clarification or Legal Opinion","Request for Personnel Action","Administrative Memorandum","Administrative Office Order","Administrative Notice","Administrative Report"]]];
-const TY=TYG.flatMap(g=>g[1]);
-const BT=TYG.find(g=>/^4\./.test(g[0]))[1],isB=r=>BT.includes(r.type),sc=()=>PAGE=="barangay",CT=TYG.find(g=>/^2\./.test(g[0]))[1],isC=r=>CT.includes(r.type),isInd=r=>!isB(r)&&!isC(r),PF=r=>PAGE=="barangay"?isB(r):PAGE=="correspondence"?isC(r):isInd(r),regOf=r=>isB(r)?"barangay":isC(r)?"correspondence":"legislative";
-// Clock rules. FINAL = no clock. POSTSET = approved and still being processed: the pipeline clock stops at approval and the
-// post-approval clock (days since approval) runs until the record reaches a FINAL status.
-const FINAL=["Received – No Follow-Up Needed","Withdrawn by Originating Office","Returned to Originating Office","Disapproved","Tabled","Vetoed","Disapproved by SP","Implemented / Released","Completed / Filed","Archived","Repealed","Superseded by New Issuance"];
-const APPRFAM=["Approved",...descT("Approved")],APPR=[...APPRFAM,"Adopted","Overridden"];
-const POSTSET=[...APPR,"For Publication / Posting","For Compliance","Compliance Submitted"].filter(s=>!FINAL.includes(s));
-// Approvals dated before this day count as complete (no post-approval clock), so old Approved records do not all turn overdue at once.
-const POST_FROM="2026-11-29";
+// Record rules (status tree, types, clocks, alerts) come from rules.js under the same names.
+const {TREE,ST,GOF,KIDS,descT,CM,TYG,TY,BT,isB,CT,isC,isInd,regOf,FINAL,APPRFAM,APPR,POSTSET,POST_FROM,LEG,norm,cms,iso,today,diff,apd,isFinal,isPost,legDone,dpa,dp,ds,AL,lastSess,dls,lvl,LN,alx,al,alw,due,fromRow}=window.SBR;
+const sc=()=>PAGE=="barangay",PF=r=>PAGE=="barangay"?isB(r):PAGE=="correspondence"?isC(r):isInd(r);
 const SPSET=KIDS["Signed"].items,PREPSET=["For Preparation of Resolution","Resolution Prepared"];
 // Types that go through Provincial (SP) review. Edit this list if your office routes other types to the SP.
 const SPT=["Proposed Ordinance","Appropriation Ordinance","Supplemental Appropriation Ordinance","Annual Budget","Supplemental Budget"];
 const PREPCLS=["Indorsement","Communication"];
 const canUse=(s,t)=>SPSET.includes(s)?SPT.includes(t):PREPSET.includes(s)?(/Resolution/.test(t||"")||(!!t&&PREPCLS.includes(clsOfType(t)))):true;
-const LEG={"Received. No Follow-Up Needed":"Received – No Follow-Up Needed","1st Read (Session)":"1st Reading (Session)","2nd Read (Session)":"2nd Reading / Deliberated","2nd Read / Deliberated":"2nd Reading / Deliberated","Deliberated":"2nd Reading / Deliberated","Pending / For Revision":"Pending","Revised":"For Revision","Pending Approval":"For Approval","Implemented":"Implemented / Released","Released":"Implemented / Released","Table Out":"Tabled","Deferred / Tabled / Suspended":"Deferred","Filed / First Reading":"Received","Referred to Committee":"Pending","Under Committee Review":"Pending","Committee Report Ready":"For Approval","Second Reading / Debate":"2nd Reading / Deliberated","Third & Final Reading":"2nd Reading / Deliberated","Transmitted to Mayor":"For Approval","Approved / Enacted":"Approved","Vetoed / Deferred":"Deferred"};
-const norm=r=>{if(LEG[r.status])r.status=LEG[r.status];return r};
-const cms=r=>r.committees&&r.committees.length?r.committees:(r.committee?String(r.committee).split(/\s*;\s*/).filter(Boolean):[]);
 const $=id=>document.getElementById(id);
 const jq=s=>JSON.stringify(s).replace(/&/g,"&amp;").replace(/'/g,"&#39;");
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const today=()=>iso(new Date());
 const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?MO[+m[2]-1]+"-"+(+m[3])+"-"+m[1]:(v||"")};
-const diff=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",g:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"no",d:-1};
 if(!HOME){const c0=new URLSearchParams(location.search).get("cm");if(c0)F.cm=c0}
 try{data=JSON.parse(localStorage.getItem("sbtracker")||"[]");data.forEach(norm)}catch(e){}
 const persist=()=>{if(local)try{localStorage.setItem("sbtracker",JSON.stringify(data))}catch(e){}};
 const opt=(s,a)=>s.innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join("");
-// Days in Pipeline = calendar days since the ORIGINAL Received date. Status changes never reset it.
-// Finalized documents stop counting on their end date (approval date, else the date the final status was set).
-const apd=r=>r.mayor||r.stageDate||"";
-const isFinal=r=>FINAL.includes(r.status)||(POSTSET.includes(r.status)&&apd(r)<POST_FROM);
-const isPost=r=>POSTSET.includes(r.status)&&!isFinal(r);
-const legDone=r=>FINAL.includes(r.status)||POSTSET.includes(r.status);
-// Second clock: calendar days since approval, for approved records still being processed (signing, SP review, release, compliance).
-const dpa=r=>isPost(r)?Math.max(0,diff(apd(r),today())):null;
-const dp=r=>{if(!r.filed)return null;const end=legDone(r)?(r.mayor||r.stageDate||today()):today();return Math.max(0,diff(r.filed,end))};
-// Days in Current Stage = separate monitoring metric (resets on every status change). Not used for alerts.
-const ds=r=>isFinal(r)?null:Math.max(0,diff(r.stageDate||r.filed||today(),today()));
-const AL={ok:"On Track",warn:"Approaching Deadline",od:"Overdue",done:"Completed",none:"No Received Date",na:"No Action Taken"};
-// Days Since Last Meeting = calendar days since the LATEST recorded meeting date. Independent of Days in Pipeline:
-// adding/editing a session only moves this counter; it never touches Days in Pipeline. No sessions recorded = not applicable.
-const lastSess=r=>(r.sessions||[]).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop()||null;
-const dls=r=>{const l=lastSess(r);return l?Math.max(0,diff(l,today())):null};
-// Thresholds, applied separately to each counter: 0-15 On Track | 16-30 Approaching Deadline | 31+ Overdue
-const lvl=d=>d>30?2:d>15?1:0;
-const LN=[AL.ok,AL.warn,AL.od];
-// Combined alert: Overdue if EITHER counter >30; Approaching if neither is overdue but either is 16-30; On Track only if both 0-15.
-// Finalized statuses are excluded from active monitoring (Completed, no alert).
-// Agendas with a blank Meeting field (no valid session date) are "No Action Taken": no alert, Overdue never applies.
-function alx(r){if(isFinal(r))return{a:AL.done,why:[],tags:[]};
-if(isPost(r)){const p=dpa(r),l=lvl(p);return{a:LN[l],why:[LN[l]+" \u2013 Post-approval: "+p+" days since approval."],tags:["Post-approval"]}}
-const d=dp(r),s=dls(r);if(d===null&&s===null)return{a:AL.none,why:[],tags:[]};
-if(s===null)return{a:AL.na,why:["No meeting recorded, so no action has been taken yet. Overdue does not apply."],tags:[]};
-const C=[["Pipeline",d,d+" days since original receipt"],["Meeting",s,s+" days since the most recent meeting"]].filter(x=>x[1]!==null).map(x=>({n:x[0],l:lvl(x[1]),t:x[2]}));
-const m=Math.max(...C.map(x=>x.l)),hit=m>0?C.filter(x=>x.l==m):[],rest=C.filter(x=>!hit.includes(x));
-const why=[];if(hit.length)why.push(LN[m]+" \u2013 "+hit.map(x=>x.n).join(" and ")+": "+hit.map(x=>x.t).join(" and ")+".");
-rest.forEach(x=>why.push(LN[x.l]+" \u2013 "+x.n+": "+x.t+"."));
-return{a:LN[m],why,tags:hit.map(x=>x.n)}}
-const al=r=>alx(r).a;
 const alCls=a=>a==AL.od?"o":a==AL.warn?"t":a==AL.ok?"":"n";
 const cols=[["title","Title"],["type","Type"],["author","From"],["committee","Committee"],["status","Status"],["filed","Received"],["","Meetings"],["mayor","Approved"],["","Committee Report"],["dp","In pipeline (days)"],["ls","Since meeting (days)"],["pa","Since approval (days)"],["al","Alert"]];
 if($("th"))$("th").innerHTML='<th><input type="checkbox" id="sa" onchange="selAll(this.checked)"></th>'+cols.map(c=>`<th onclick="${c[0]?`srt('${c[0]}')`:""}">${c[1]}</th>`).join("");
@@ -155,32 +89,14 @@ const alH=(X,a,cl,tip)=>`<span class="al" tabindex="0" role="button" aria-label=
 const brh=(l,d,off)=>d===null?"":`<div class="br l${off?0:lvl(d)}" title="${l}: ${d} days"><span>${l}</span><i style="--w:${Math.min(100,Math.round(d/45*100))}%"></i><b>${d}d</b></div>`;
 // Preview layout: KPI strip, status summary, needs-attention list. Shared by Home and the three registers.
 const CLSK=r=>isC(r)?"c":isB(r)?"b":(TYG[7][1].includes(r.type)||/^Other:/.test(r.type||""))?"o":"l";
-// Due soon: still "Approaching Deadline", but the counter that drives the alert reaches 31 (Overdue) within the next 7 days.
-const alw=r=>isPost(r)?dpa(r):Math.max(dp(r)??0,dls(r)??0);
-const due=r=>al(r)==AL.warn&&alw(r)>=24;
 // Needs attention cards (Home and the three registers): which list is open, "o" = Overdue, "t" = Due soon.
 let NAX=null;
 function natTog(k){NAX=NAX==k?null:k;render()}
-// Open a record from search or a notification: in place when this page can show it, else on its own register page.
-const RGN={legislative:"Legislative Documents",correspondence:"Correspondence",barangay:"Barangay Documents"};
-function goRec(id){const r=data.find(x=>x.id==id);if(!r)return;const p=regOf(r);
-["gsr","nbp"].forEach(k=>{const e=$(k);if(e)e.hidden=true});
-if(HOME||p==PAGE)openForm(id);else location.href=p+".html?open="+id}
-// Top-bar search across every register.
-function gs(){const i=$("gq"),p=$("gsr");if(!i||!p)return;const q=i.value.trim().toLowerCase();if(!q){p.hidden=true;return}
-const m=data.filter(r=>((r.no||"")+" "+(r.title||"")+" "+(r.author||"")+" "+(r.type||"")+" "+(r.status||"")+" "+cms(r).join(" ")).toLowerCase().includes(q));
-p.innerHTML=(m.length?m.slice(0,8).map(r=>`<button type="button" class="gso" onclick="goRec(${r.id})"><span><b>${esc(r.no||"\u2013")}</b> ${esc(r.title)}</span><small>${RGN[regOf(r)]} \u00B7 ${esc(r.status)}</small></button>`).join("")+(m.length>8?`<p class="gsn">${m.length-8} more \u2013 refine the search.</p>`:""):'<p class="gsn">No matching records.</p>');p.hidden=false}
-// Notification bell: Overdue and Due soon records. "Read" is remembered per record and alert in this browser.
-const nbKey=r=>r.id+":"+(al(r)==AL.od?"o":"t");
-const nbSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem("sbseen")||"[]"))}catch(e){return new Set()}};
-const nbList=()=>data.filter(r=>al(r)==AL.od||due(r)).sort((x,y)=>(al(y)==AL.od)-(al(x)==AL.od)||alw(y)-alw(x));
-function nbDraw(){const w=$("nbw");if(!w||document.body.classList.contains("lock"))return;const L=nbList(),seen=nbSeen(),u=L.filter(r=>!seen.has(nbKey(r))).length;
-w.hidden=false;$("nbc").textContent=u>99?"99+":u;$("nbc").hidden=!u;$("nb").setAttribute("aria-label",u?"Notifications, "+u+" unread":"Notifications");
-$("nbp").innerHTML=`<div class="nbh"><b>Notifications</b>${u?'<button type="button" onclick="nbRead()">Mark all read</button>':""}</div>`+(L.slice(0,15).map(r=>{const o=al(r)==AL.od;return `<button type="button" class="nbi${seen.has(nbKey(r))?"":" un"}" onclick="goRec(${r.id})"><i class="${o?"nb-o":"nb-t"}" aria-hidden="true"></i><span><b>${o?"Overdue":"Due soon"}: ${esc(r.no||r.title)}</b><small>${esc(r.title)} \u00B7 ${alw(r)} days</small></span></button>`}).join("")||'<p class="gsn">Nothing needs attention.</p>')}
-function nbRead(){try{localStorage.setItem("sbseen",JSON.stringify(nbList().map(nbKey)))}catch(e){}nbDraw()}
+// Top-bar search and bell (notify.js) use this page's records. A record opens here when this page can show it, else on its own register page.
+SBN.use(()=>data,id=>{const r=data.find(x=>x.id==id);if(!r)return;if(HOME||regOf(r)==PAGE)openForm(id);else location.href=regOf(r)+".html?open="+id});
 // Links from other pages: ?open=<id> opens that record, ?gq=<words> runs the top-bar search.
 function deepLink(){if(deepLink.done)return;deepLink.done=1;const u=new URLSearchParams(location.search),o=u.get("open"),q=u.get("gq");
-if(o&&data.some(r=>r.id==o))openForm(+o);if(q&&$("gq")){$("gq").value=q;gs();$("gq").focus()}}
+if(o&&data.some(r=>r.id==o))openForm(+o);if(q)SBN.search(q)}
 function dash(L,all){const od=L.filter(r=>al(r)==AL.od),na=L.filter(r=>al(r)==AL.na),w=r=>isPost(r)?dpa(r):Math.max(dp(r)??0,dls(r)??0);
 $("kpis").innerHTML=[["Total documents",L.length],["Active",L.filter(r=>!isFinal(r)).length],["Approved",L.filter(r=>APPRFAM.includes(r.status)).length],["Overdue",od.length],["No action taken",na.length]].map(k=>`<div class="kpi"><b>${k[1]}</b>${k[0]}</div>`).join("");
 const cs=[["Legislative","l"],["Correspondence","c"],["Barangay","b"],["Others","o"]];
@@ -206,7 +122,7 @@ const SG=TREE.map((t,g)=>[GN[g].replace(/^\d+\.\s*/,""),ST.filter(s=>GOF[s].g==g
 $("x3").innerHTML=SG.map(([n,s])=>{const c=G.map(g=>g[1].filter(r=>s.includes(r.status)).length);return `<tr><td>${esc(n)}</td>${c.map(v=>`<td class="${v?"":"z"}">${v}</td>`).join("")}<td><b>${c.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("");
 const RN={l:"Legislative",c:"Correspondence",b:"Barangay",o:"Others"};
 $("x4").innerHTML=data.filter(r=>[AL.od,AL.na].includes(al(r))).sort((x,y)=>(isPost(y)?dpa(y):dp(y)??0)-(isPost(x)?dpa(x):dp(x)??0)).map(r=>{const o=al(r)==AL.od;return `<tr onclick="openForm(${r.id})"><td class="ref">${esc(r.no)||"–"}</td><td>${esc(r.title)}</td><td>${RN[CLSK(r)]}</td><td>${esc(r.status)}</td><td>${isPost(r)?dpa(r):dp(r)??"–"}</td><td><span class="fl ${o?"o":"n"}">${o?"Overdue":"No Action Taken"}</span></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
-function render(){persist();nbDraw();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
+function render(){persist();SBN.draw();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
 dash(base,HOME);
 const CS=[0,1,2,3];
 const CMS=[...CM,...[...new Set(data.flatMap(r=>cms(r)))].filter(m=>!CM.includes(m))];
@@ -367,7 +283,6 @@ const AUTO=/^[A-Z]{3} \d{4}-\d{3}$/,MON=["JAN","FEB","MAR","APR","MAY","JUN","JU
 function renum(){const n={},ch=[];data.filter(r=>isInd(r)&&/^\d{4}-\d{2}-\d{2}$/.test(r.filed||"")&&(!r.no||AUTO.test(r.no))).sort((a,b)=>(a.filed+(a.timeReceived||"00:00")).localeCompare(b.filed+(b.timeReceived||"00:00"))||a.id-b.id).forEach(r=>{const k=MON[+r.filed.slice(5,7)-1]+" "+r.filed.slice(0,4);n[k]=(n[k]||0)+1;const v=k+"-"+String(n[k]).padStart(3,"0");if(r.no!==v){r.no=v;ch.push(r)}});return ch}
 let ISS=null;async function loadIss(){try{const{data:d,error}=await SB.from("sb_issuances").select("kind,release_status,sp_review_status");ISS=error?null:d}catch(e){}render()}
 const toRow=r=>({id:r.id,no:r.no||"",title:r.title,type:r.type||"",author:r.author||"",status:r.status,committee:r.committee||"",filed:r.filed||null,stage_date:r.stageDate||null,mayor:r.mayor||null,report:r.report||null,report_link:r.reportLink||null,reports:r.reports||[],file_link:r.fileLink||null,time_received:r.timeReceived||null,report_file:r.reportFile||null,remarks:r.remarks||null,sessions:r.sessions||[],updated_at:new Date().toISOString()});
-const fromRow=x=>norm({id:x.id,no:x.no,title:x.title,type:x.type,author:x.author,status:x.status,committee:x.committee,filed:x.filed||"",stageDate:x.stage_date||"",mayor:x.mayor||"",report:x.report||"",reportLink:x.report_link||"",reports:x.reports||[],fileLink:x.file_link||"",timeReceived:(x.time_received||"").slice(0,5),reportFile:x.report_file,remarks:x.remarks||"",sessions:x.sessions||[]});
 function sync(r){if(!col)return Promise.resolve(true);return SB.from("measures").upsert(toRow(r)).then(({error})=>{if(error){werr(error);return false}return true})}
 async function load(){const{data:d,error}=await SB.from("measures").select("*");if(error){werr(error);return}data=d.map(fromRow);render()}
 async function openFile(p){const{data:d,error}=await SB.storage.from("reports").createSignedUrl(p,300);if(error)return werr(error);window.open(d.signedUrl,"_blank","noopener")}
