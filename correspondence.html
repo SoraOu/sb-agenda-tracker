@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Correspondence &amp; Communication – Sangguniang Bayan Agenda Tracker</title>
+<title>Correspondence – Sangguniang Bayan Agenda Tracker</title>
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="theme.js"></script></head>
 <body data-page="correspondence">
@@ -11,14 +11,14 @@
 <div class="kpis" id="kpis"></div>
 <div class="pg on one" style="margin-top:18px">
 <div class="card" style="display:none"><h2>Status summary</h2><div class="tw" style="max-height:520px;overflow:auto"><table class="ct"><thead id="sh"></thead><tbody id="ss1"></tbody></table></div><p class="hl" style="margin:8px 0 0">Statuses with no records are hidden.</p></div>
-<div class="card"><h2>Needs attention <span id="nc"></span></h2><div id="na" style="max-height:420px;overflow:auto"></div></div>
+<div class="card"><h2>Needs attention <span id="nc"></span></h2><div id="na"></div></div>
 </div>
 </div>
 <div class="pg on">
 <div class="card"><h2><span id="pt">Pipeline by stage</span> <a onclick="clearF()">Clear filter</a></h2><div id="cs"></div><div class="leg"><span>Red tag = overdue (more than 30 days in pipeline OR since the last meeting). Agendas with no meeting recorded are “No Action Taken” and are never overdue. Hover or click an alert for the reason.</span></div></div>
 <div class="sbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search by reference no., title, office, committee or status" autocomplete="off" aria-label="Search agendas" oninput="render()"><button type="button" class="x" aria-label="Clear search" onclick="var q=document.getElementById('q');q.value='';render();q.focus()">&times;</button></div>
 <div class="fbar"><label for="fcm">Committee</label><select id="fcm" onchange="setCm(this.value)"></select><label class="ck2"><input type="checkbox" id="fod" onchange="F.od=this.checked;render()">Overdue only</label><label for="fs">Sort</label><select id="fs" onchange="srtSel(this.value)"><option value="no:-1">Reference no. (newest first)</option><option value="no:1">Reference no. (oldest first)</option><option value="filed:-1">Newest received</option><option value="dp:-1">Longest in pipeline</option><option value="ls:-1">Longest since meeting</option><option value="pa:-1">Longest since approval</option><option value="title:1">Title</option></select><div class="seg vw"><button type="button" id="vd" onclick="setV('docket')">Docket</button><button type="button" id="vt" onclick="setV('table')">Table</button></div></div>
-<div class="card"><h2><span><span id="rt">Correspondence &amp; Communication Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
+<div class="card"><h2><span><span id="rt">Correspondence Register</span> <span id="chips"></span></span><span style="display:flex;gap:12px;align-items:center"><button class="ghost" id="bd" hidden onclick="delSel()" style="padding:6px 12px;color:var(--warn);border-color:var(--warn)">Delete selected</button><span style="font-weight:400;font-size:var(--fs-meta);color:var(--mut)" id="cnt"></span></span></h2>
 <div class="tw" id="tbw"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div><div id="dk" class="dkl"></div></div>
 </div>
 </main>

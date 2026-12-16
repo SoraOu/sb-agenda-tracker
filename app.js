@@ -155,6 +155,32 @@ const alH=(X,a,cl,tip)=>`<span class="al" tabindex="0" role="button" aria-label=
 const brh=(l,d,off)=>d===null?"":`<div class="br l${off?0:lvl(d)}" title="${l}: ${d} days"><span>${l}</span><i style="--w:${Math.min(100,Math.round(d/45*100))}%"></i><b>${d}d</b></div>`;
 // Preview layout: KPI strip, status summary, needs-attention list. Shared by Home and the three registers.
 const CLSK=r=>isC(r)?"c":isB(r)?"b":(TYG[7][1].includes(r.type)||/^Other:/.test(r.type||""))?"o":"l";
+// Due soon: still "Approaching Deadline", but the counter that drives the alert reaches 31 (Overdue) within the next 7 days.
+const alw=r=>isPost(r)?dpa(r):Math.max(dp(r)??0,dls(r)??0);
+const due=r=>al(r)==AL.warn&&alw(r)>=24;
+// Needs attention cards (Home and the three registers): which list is open, "o" = Overdue, "t" = Due soon.
+let NAX=null;
+function natTog(k){NAX=NAX==k?null:k;render()}
+// Open a record from search or a notification: in place when this page can show it, else on its own register page.
+const RGN={legislative:"Legislative Documents",correspondence:"Correspondence",barangay:"Barangay Documents"};
+function goRec(id){const r=data.find(x=>x.id==id);if(!r)return;const p=regOf(r);
+["gsr","nbp"].forEach(k=>{const e=$(k);if(e)e.hidden=true});
+if(HOME||p==PAGE)openForm(id);else location.href=p+".html?open="+id}
+// Top-bar search across every register.
+function gs(){const i=$("gq"),p=$("gsr");if(!i||!p)return;const q=i.value.trim().toLowerCase();if(!q){p.hidden=true;return}
+const m=data.filter(r=>((r.no||"")+" "+(r.title||"")+" "+(r.author||"")+" "+(r.type||"")+" "+(r.status||"")+" "+cms(r).join(" ")).toLowerCase().includes(q));
+p.innerHTML=(m.length?m.slice(0,8).map(r=>`<button type="button" class="gso" onclick="goRec(${r.id})"><span><b>${esc(r.no||"\u2013")}</b> ${esc(r.title)}</span><small>${RGN[regOf(r)]} \u00B7 ${esc(r.status)}</small></button>`).join("")+(m.length>8?`<p class="gsn">${m.length-8} more \u2013 refine the search.</p>`:""):'<p class="gsn">No matching records.</p>');p.hidden=false}
+// Notification bell: Overdue and Due soon records. "Read" is remembered per record and alert in this browser.
+const nbKey=r=>r.id+":"+(al(r)==AL.od?"o":"t");
+const nbSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem("sbseen")||"[]"))}catch(e){return new Set()}};
+const nbList=()=>data.filter(r=>al(r)==AL.od||due(r)).sort((x,y)=>(al(y)==AL.od)-(al(x)==AL.od)||alw(y)-alw(x));
+function nbDraw(){const w=$("nbw");if(!w||document.body.classList.contains("lock"))return;const L=nbList(),seen=nbSeen(),u=L.filter(r=>!seen.has(nbKey(r))).length;
+w.hidden=false;$("nbc").textContent=u>99?"99+":u;$("nbc").hidden=!u;$("nb").setAttribute("aria-label",u?"Notifications, "+u+" unread":"Notifications");
+$("nbp").innerHTML=`<div class="nbh"><b>Notifications</b>${u?'<button type="button" onclick="nbRead()">Mark all read</button>':""}</div>`+(L.slice(0,15).map(r=>{const o=al(r)==AL.od;return `<button type="button" class="nbi${seen.has(nbKey(r))?"":" un"}" onclick="goRec(${r.id})"><i class="${o?"nb-o":"nb-t"}" aria-hidden="true"></i><span><b>${o?"Overdue":"Due soon"}: ${esc(r.no||r.title)}</b><small>${esc(r.title)} \u00B7 ${alw(r)} days</small></span></button>`}).join("")||'<p class="gsn">Nothing needs attention.</p>')}
+function nbRead(){try{localStorage.setItem("sbseen",JSON.stringify(nbList().map(nbKey)))}catch(e){}nbDraw()}
+// Links from other pages: ?open=<id> opens that record, ?gq=<words> runs the top-bar search.
+function deepLink(){if(deepLink.done)return;deepLink.done=1;const u=new URLSearchParams(location.search),o=u.get("open"),q=u.get("gq");
+if(o&&data.some(r=>r.id==o))openForm(+o);if(q&&$("gq")){$("gq").value=q;gs();$("gq").focus()}}
 function dash(L,all){const od=L.filter(r=>al(r)==AL.od),na=L.filter(r=>al(r)==AL.na),w=r=>isPost(r)?dpa(r):Math.max(dp(r)??0,dls(r)??0);
 $("kpis").innerHTML=[["Total documents",L.length],["Active",L.filter(r=>!isFinal(r)).length],["Approved",L.filter(r=>APPRFAM.includes(r.status)).length],["Overdue",od.length],["No action taken",na.length]].map(k=>`<div class="kpi"><b>${k[1]}</b>${k[0]}</div>`).join("");
 const cs=[["Legislative","l"],["Correspondence","c"],["Barangay","b"],["Others","o"]];
@@ -164,10 +190,13 @@ let sh="";TREE.forEach((t,g)=>{sh+=`<tr class="gh gn"><td>${esc(GN[g])}</td>${cn
 ST.filter(s=>GOF[s].g==g).forEach(s=>{const c=cnt(r=>r.status==s);if(!c.some(x=>x))return;sh+=`<tr><td style="text-align:left;padding-left:${8+GOF[s].d*16}px">${esc(s)}</td>${c.map(cell).join("")}</tr>`})});
 const oth=cnt(r=>!GOF[r.status]);if(oth.some(x=>x))sh+=`<tr class="gh gn"><td>Other / previous statuses</td>${oth.map(cell).join("")}</tr>`;
 $("ss1").innerHTML=sh;
-$("nc").textContent="("+od.length+" overdue)";
-$("na").innerHTML=od.slice().sort((x,y)=>w(y)-w(x)).map(r=>`<div style="padding:8px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="openForm(${r.id})"><b>${esc(r.title)}</b> <span class="fl o">Overdue</span><div class="hl">${r.no?esc(r.no)+" · ":""}${esc(r.status)} · ${isPost(r)?dpa(r)+" days since approval (post-approval)":(dp(r)??0)+" days in pipeline"+(dls(r)!==null?" · last meeting "+dls(r)+" days ago":"")}</div></div>`).join("")||"<p>Nothing overdue.</p>"}
+$("nc").textContent="";
+const dsn=L.filter(due),tile=(k,n,l,h)=>`<button type="button" class="nat nat-${k}${NAX==k?" on":""}" aria-expanded="${NAX==k}" onclick="natTog('${k}')"><span>${l}</span><b>${n}</b><small>${h}</small></button>`;
+const item=r=>{const o=al(r)==AL.od;return `<div style="padding:8px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="openForm(${r.id})"><b>${esc(r.title)}</b> <span class="fl ${o?"o":"n"}">${o?"Overdue":"Due soon"}</span><div class="hl">${r.no?esc(r.no)+" · ":""}${esc(r.status)} · ${isPost(r)?dpa(r)+" days since approval (post-approval)":(dp(r)??0)+" days in pipeline"+(dls(r)!==null?" · last meeting "+dls(r)+" days ago":"")}</div></div>`};
+const nl=NAX=="o"?od:NAX=="t"?dsn:[];
+$("na").innerHTML=`<div class="nag">${tile("o",od.length,"Overdue","More than 30 days in pipeline or since the last meeting")}${tile("t",dsn.length,"Due soon","Becomes overdue within the next 7 days")}</div>`+(NAX?`<div class="nal">${nl.slice().sort((x,y)=>w(y)-w(x)).map(item).join("")||`<p class="hl" style="padding:12px 0">${NAX=="o"?"Nothing overdue.":"Nothing due soon."}</p>`}</div>`:"")}
 // Dashboard sections: register summary, attention, overall status, latest records.
-function dashx(){const G=[["Legislative Documents",data.filter(isInd),"legislative"],["Correspondence & Communication",data.filter(isC),"correspondence"],["Barangay Documents",data.filter(isB),"barangay"]],odc=l=>l.filter(r=>al(r)==AL.od).length;
+function dashx(){const G=[["Legislative Documents",data.filter(isInd),"legislative"],["Correspondence",data.filter(isC),"correspondence"],["Barangay Documents",data.filter(isB),"barangay"]],odc=l=>l.filter(r=>al(r)==AL.od).length;
 const is=k=>ISS&&ISS.filter(x=>x.kind==k),IR=[["Signed Resolutions",is("resolution"),x=>["For Signature","Signed"].includes(x.release_status)],["Municipal Ordinances",is("ordinance"),x=>["For Submission to SP","Under SP Review","Returned by SP"].includes(x.sp_review_status)]];
 $("x1").innerHTML=G.map(([n,l])=>`<tr><td>${esc(n)}</td><td><b>${l.length}</b></td><td>${l.filter(r=>!isFinal(r)).length}</td><td>${l.filter(isFinal).length}</td><td>${odc(l)}</td></tr>`).join("")+IR.map(([n,l,f])=>{const p=l?l.filter(f).length:"\u2013";return `<tr><td>${n}</td><td><b>${l?l.length:"\u2013"}</b></td><td>${p}</td><td>${l?l.length-p:"\u2013"}</td><td>\u2013</td></tr>`}).join("");
 const A=[["Overdue legislative",odc(G[0][1]),"legislative.html?od=1"],["Overdue barangay",odc(G[2][1]),"barangay.html?od=1"],["Overdue correspondence",odc(G[1][1]),"correspondence.html?od=1"],["Missing file link",data.filter(r=>!isFinal(r)&&!r.fileLink).length,"legislative.html"]];
@@ -177,7 +206,7 @@ const SG=TREE.map((t,g)=>[GN[g].replace(/^\d+\.\s*/,""),ST.filter(s=>GOF[s].g==g
 $("x3").innerHTML=SG.map(([n,s])=>{const c=G.map(g=>g[1].filter(r=>s.includes(r.status)).length);return `<tr><td>${esc(n)}</td>${c.map(v=>`<td class="${v?"":"z"}">${v}</td>`).join("")}<td><b>${c.reduce((a,b)=>a+b,0)}</b></td></tr>`}).join("");
 const RN={l:"Legislative",c:"Correspondence",b:"Barangay",o:"Others"};
 $("x4").innerHTML=data.filter(r=>[AL.od,AL.na].includes(al(r))).sort((x,y)=>(isPost(y)?dpa(y):dp(y)??0)-(isPost(x)?dpa(x):dp(x)??0)).map(r=>{const o=al(r)==AL.od;return `<tr onclick="openForm(${r.id})"><td class="ref">${esc(r.no)||"–"}</td><td>${esc(r.title)}</td><td>${RN[CLSK(r)]}</td><td>${esc(r.status)}</td><td>${isPost(r)?dpa(r):dp(r)??"–"}</td><td><span class="fl ${o?"o":"n"}">${o?"Overdue":"No Action Taken"}</span></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">No overdue or untouched records.</td></tr>'}
-function render(){persist();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
+function render(){persist();nbDraw();const base=HOME?data:data.filter(PF),c=f=>base.filter(f).length;
 dash(base,HOME);
 const CS=[0,1,2,3];
 const CMS=[...CM,...[...new Set(data.flatMap(r=>cms(r)))].filter(m=>!CM.includes(m))];
@@ -347,12 +376,12 @@ function showLogin(){$("lg").classList.add("on")}
 async function login(){const{error}=await SB.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(error){alert(error.message);return}$("lg").classList.remove("on");boot()}
 async function boot(){col=true;local=false;document.body.classList.remove("lock");$("so").hidden=false;
 AS={upload:async(f,id)=>{const p=id+"/"+Date.now()+"_"+f.name.replace(/[^\w.\-]/g,"_");const{error}=await SB.storage.from("reports").upload(p,f);if(error)throw error;return{id:p}}};
-await load();if(HOME)loadIss();
+await load();deepLink();if(HOME)loadIss();
 try{const l=JSON.parse(localStorage.getItem("sbtracker")||"[]");if(l.length&&!data.length&&confirm("Import "+l.length+" entries saved in this browser to the cloud?")){const{error}=await SB.from("measures").upsert(l.map(x=>toRow(norm({...x,reportFile:null}))));if(error)werr(error);else await load()}}catch(e){}
 if(!boot.sub){boot.sub=1;SB.channel("measures-live").on("postgres_changes",{event:"*",schema:"public",table:"measures"},load).subscribe()}}
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeForm();closeTP()}});
 if(SB)document.body.classList.add("lock");
-render();
+render();if(!SB)deepLink();
 // Re-evaluate Days in Pipeline and alerts when the calendar day rolls over (midnight, or tab wakes up on a new day).
 let lastDay=today();const dayCheck=()=>{if(today()!==lastDay){lastDay=today();render()}};
 setInterval(dayCheck,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayCheck()});addEventListener("focus",dayCheck);

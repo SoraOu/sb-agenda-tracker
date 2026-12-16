@@ -41,5 +41,5 @@ document.getElementById("tpb").innerHTML=`<div><label>Appearance</label><div cla
 <div><label>Color theme</label><div class="tg">${TH.map((t,i)=>{const v=t[ix].split(" "),on=S.t==i;return `<button class="tc ${on?"on":""}" onclick="setTheme(${i})" aria-pressed="${on}"><span class="pv" style="background:#${v[4]};border-color:#${v[8]}"><span class="pb" style="background:#${v[0]}"><i style="background:#${v[9]}"></i></span><span class="pc" style="background:#${v[5]};border-color:#${v[8]};border-left-color:#${v[3]}"></span></span><span class="sw">${t.sw.map(h=>`<i style="background:#${h}"></i>`).join("")}</span><b>${i?i+". ":""}${esc(t.n)}</b><small>${esc(t.d)}</small>${on?'<em class="ck">&#10003; Selected</em>':""}</button>`}).join("")}</div></div>`}
 function setMode(m){S.m=m;saveTheme();applyTheme()}
 function setTheme(i){S.t=i;saveTheme();applyTheme()}
-function openTP(){buildTP();const t=document.getElementById("tp");t.classList.add("on");t.scrollTop=0}
-function closeTP(){document.getElementById("tp").classList.remove("on")}
+function openTP(){const t=document.getElementById("tp");if(!t){location.href="settings.html#customization";return}buildTP();t.classList.add("on");t.scrollTop=0}
+function closeTP(){const t=document.getElementById("tp");if(t)t.classList.remove("on")}

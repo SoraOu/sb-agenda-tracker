@@ -274,3 +274,47 @@ body.hs>.sidebar:not(:hover):not(:focus-within) .sf{visibility:hidden}}
 /* Account area at the foot of the sidebar: Sign out sits above the footer note. */
 .sidebar nav[aria-label=Account]{margin-top:auto;padding-top:12px}
 .sidebar nav[aria-label=Account]~.sf{margin-top:12px}
+
+/* Top bar: search across all registers and the notification bell */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gsw{position:relative;flex:1 1 260px;max-width:520px;margin-left:auto}
+.gsw+.nbw+.act{margin-left:0}
+.gsi{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.top .gsw input{width:100%;padding:10px 16px 10px 42px;border-radius:999px}
+.gsr,.nbp{position:absolute;right:0;top:calc(100% + 8px);z-index:30;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:6px;box-shadow:0 14px 36px #0003;max-height:min(70vh,520px);overflow:auto;animation:pop .2s ease backwards}
+.gsr{left:0}.nbp{width:min(380px,92vw)}
+.gso,.nbi{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--tx);font:var(--fw-regular) var(--fs-body)/1.45 var(--fb)}
+.gso{flex-direction:column;gap:2px}.gso small,.nbi small{display:block;color:var(--mut);font-size:var(--fs-meta)}
+.gso:hover,.gso:focus-visible,.nbi:hover,.nbi:focus-visible{background:var(--pri2)}
+.gsn{margin:0;padding:12px;color:var(--mut);font-size:var(--fs-support)}
+.nbw{position:relative;flex:none}
+.nb{position:relative;width:44px;height:44px;padding:0;border:1px solid var(--bd);border-radius:50%;background:var(--bg);color:var(--tx);display:grid;place-items:center}
+.nb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nbc{position:absolute;top:-3px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--warn);color:#fff;font:var(--fw-bold) 12px/20px var(--fb);animation:nbp 2s ease-out infinite}
+@keyframes nbp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--warn) 45%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+.nbh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 12px 8px}
+.nbh b{font-size:var(--fs-support);letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+.nbh button{border:0;background:none;color:var(--lnk);font-size:var(--fs-support);font-weight:var(--fw-semi);padding:4px 6px}
+.nbi i{flex:none;width:10px;height:10px;margin-top:7px;border-radius:50%;background:var(--amb)}.nbi i.nb-o{background:var(--warn)}
+.nbi:not(.un){opacity:.7}.nbi.un b{color:var(--tx)}
+body.lock .gsw,body.lock .nbw{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:800px){.gsw{order:3;flex-basis:100%;max-width:none;margin-left:0}}
+
+/* Needs attention: clickable Overdue / Due soon cards; the list for the open card shows below them */
+.nag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.nat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px 18px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);text-align:left;transition:box-shadow .2s ease,transform .12s ease}
+.nat:active{transform:scale(.97)}
+.nat span{font-weight:var(--fw-semi);font-size:var(--fs-body)}
+.nat b{font:var(--fw-bold) 38px/1.1 var(--fh)}
+.nat small{color:var(--mut);font-size:var(--fs-support);line-height:1.4}
+.nat-o span,.nat-o b{color:var(--warn)}.nat-t span,.nat-t b{color:var(--amb)}
+.nal{margin-top:14px;max-height:420px;overflow:auto;padding:0 14px;border:1px solid var(--bd);border-radius:14px;animation:pop .3s ease backwards}
+@media screen{.nb{border:0;box-shadow:var(--ups)}.nat{border:0;background:var(--bg);box-shadow:var(--ups)}.nat.on{box-shadow:var(--dn)}.nal{border:0;box-shadow:var(--dn)}.gsr,.nbp{border:0;background:var(--bg);box-shadow:10px 10px 28px var(--shd),-6px -6px 18px var(--shl)}}
+@media(max-width:480px){.nag{grid-template-columns:minmax(0,1fr)}}
+@media print{.gsw,.nbw,.nag{display:none!important}}
+
+/* Settings tabs: General, Roles, Customization */
+.stabs{max-width:620px;margin-bottom:18px}
+.stp2{animation:pop .3s ease backwards}
+@media(prefers-reduced-motion:reduce){.nbc,.gsr,.nbp,.nal,.stp2{animation:none!important}}
