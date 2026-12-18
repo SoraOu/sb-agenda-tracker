@@ -19,7 +19,8 @@ p.innerHTML=(here?'<p class="gsh">In other registers</p>':"")+(m.length?m.slice(
 // "Read" is remembered per record and alert in this browser, so a record that turns from Due soon to Overdue shows again.
 const key=r=>r.id+":"+(R.al(r)==R.AL.od?"o":"t");
 const seenSet=()=>{try{return new Set(JSON.parse(localStorage.getItem("sbseen")||"[]"))}catch(e){return new Set()}};
-const list=()=>get().filter(r=>R.al(r)==R.AL.od||R.due(r)).sort((x,y)=>(R.al(y)==R.AL.od)-(R.al(x)==R.AL.od)||R.alw(y)-R.alw(x));
+// Newest received first (then newest record), so the latest alerts sit at the top.
+const list=()=>get().filter(r=>R.al(r)==R.AL.od||R.due(r)).sort((x,y)=>(y.filed||"").localeCompare(x.filed||"")||y.id-x.id);
 function draw(){const w=$("nbw");if(!w)return;const L=list(),seen=seenSet(),u=L.filter(r=>!seen.has(key(r))).length;
 w.hidden=false;$("nbc").textContent=u>99?"99+":u;$("nbc").hidden=!u;$("nb").setAttribute("aria-label",u?"Notifications, "+u+" unread":"Notifications");
 $("nbp").innerHTML=`<div class="nbh"><b>Notifications</b>${u?'<button type="button" onclick="nbRead()">Mark all read</button>':""}</div>`+(L.slice(0,15).map(r=>{const o=R.al(r)==R.AL.od;return `<button type="button" class="nbi${seen.has(key(r))?"":" un"}" onclick="goRec(${r.id})"><i class="${o?"nb-o":"nb-t"}" aria-hidden="true"></i><span><b>${o?"Overdue":"Due soon"}: ${esc(r.no||r.title)}</b><small>${esc(r.title)} · ${R.alw(r)} days</small></span></button>`}).join("")||'<p class="gsn">Nothing needs attention.</p>')}

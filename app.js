@@ -64,7 +64,7 @@ const jq=s=>JSON.stringify(s).replace(/&/g,"&amp;").replace(/'/g,"&#39;");
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fmtDate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?MO[+m[2]-1]+"-"+(+m[3])+"-"+m[1]:(v||"")};
-let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",g:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort={k:"no",d:-1};
+let sel=new Set(),curRows=[],AS=null,sess=[],coms=[],reps=[],col=null,local=true,data=[],editId=null,F={st:"",g:"",cm:"",od:new URLSearchParams(location.search).get("od")=="1"},sort=["correspondence","barangay"].includes(PAGE)?{k:"filed",d:-1}:{k:"no",d:-1};
 if(!HOME){const c0=new URLSearchParams(location.search).get("cm");if(c0)F.cm=c0}
 try{data=JSON.parse(localStorage.getItem("sbtracker")||"[]");data.forEach(norm)}catch(e){}
 const persist=()=>{if(local)try{localStorage.setItem("sbtracker",JSON.stringify(data))}catch(e){}};
@@ -112,7 +112,7 @@ $("nc").textContent="";
 const dsn=L.filter(due),tile=(k,n,l,h)=>`<button type="button" class="nat nat-${k}${NAX==k?" on":""}" aria-expanded="${NAX==k}" onclick="natTog('${k}')"><span>${l}</span><b>${n}</b><small>${h}</small></button>`;
 const item=r=>{const o=al(r)==AL.od;return `<div style="padding:8px 0;border-top:1px solid var(--bd);cursor:pointer" onclick="openForm(${r.id})"><b>${esc(r.title)}</b> <span class="fl ${o?"o":"n"}">${o?"Overdue":"Due soon"}</span><div class="hl">${r.no?esc(r.no)+" · ":""}${esc(r.status)} · ${isPost(r)?dpa(r)+" days since approval (post-approval)":(dp(r)??0)+" days in pipeline"+(dls(r)!==null?" · last meeting "+dls(r)+" days ago":"")}</div></div>`};
 const nl=NAX=="o"?od:NAX=="t"?dsn:[];
-$("na").innerHTML=`<div class="nag">${tile("o",od.length,"Overdue","More than 30 days in pipeline or since the last meeting")}${tile("t",dsn.length,"Due soon","Becomes overdue within the next 7 days")}</div>`+(NAX?`<div class="nal">${nl.slice().sort((x,y)=>w(y)-w(x)).map(item).join("")||`<p class="hl" style="padding:12px 0">${NAX=="o"?"Nothing overdue.":"Nothing due soon."}</p>`}</div>`:"")}
+$("na").innerHTML=`<div class="nag">${tile("o",od.length,"Overdue","More than 30 days in pipeline or since the last meeting")}${tile("t",dsn.length,"Due soon","Becomes overdue within the next 7 days")}</div>`+(NAX?`<div class="nal">${nl.slice().sort((x,y)=>(y.filed||"").localeCompare(x.filed||"")||y.id-x.id).map(item).join("")||`<p class="hl" style="padding:12px 0">${NAX=="o"?"Nothing overdue.":"Nothing due soon."}</p>`}</div>`:"")}
 // Dashboard sections: register summary, attention, overall status, latest records.
 function dashx(){const G=[["Legislative Documents",data.filter(isInd),"legislative"],["Correspondence",data.filter(isC),"correspondence"],["Barangay Documents",data.filter(isB),"barangay"]],odc=l=>l.filter(r=>al(r)==AL.od).length;
 const is=k=>ISS&&ISS.filter(x=>x.kind==k),IR=[["Signed Resolutions",is("resolution"),x=>["For Signature","Signed"].includes(x.release_status)],["Municipal Ordinances",is("ordinance"),x=>["For Submission to SP","Under SP Review","Returned by SP"].includes(x.sp_review_status)]];
